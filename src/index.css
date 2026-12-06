@@ -1,0 +1,416 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+
+  /* Paleta estricta Tuespacio — Negro y Blanco predominantes + acento rojo vivo mínimo */
+  --color-obsidian: #0B0B0D;
+  --color-charcoal: #141416;
+  --color-crimson: #E11D2E;
+  --color-crimson-bright: #FF2438;
+  --color-crimson-deep: #9F1220;
+  --color-surface-light: #FFFFFF;
+  --color-surface-muted: #F6F6F5;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    color: var(--color-obsidian);
+    background-color: var(--color-surface-light);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-crimson);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
+}
+
+/* Butter-smooth GPU Twin-Track Marquee (0% -> -100% on twin sibling tracks = 0px seam jump) */
+@keyframes marquee-track-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes marquee-track-right {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-left {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: marquee-track-left 48s linear infinite;
+}
+
+.marquee-track-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: marquee-track-right 52s linear infinite;
+}
+
+@keyframes podcast-ticker-loop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+.animate-podcast-ticker {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: podcast-ticker-loop 32s linear infinite;
+}
+
+.marquee-paused .marquee-track-left,
+.marquee-paused .marquee-track-right {
+  animation-play-state: paused;
+}
+
+/* Home Hero Kinetic Bouncing Red Dot ("somos tuespacio.") */
+@keyframes te-dot-bounce-journey {
+  0%,
+  24% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    opacity: 1;
+  }
+  28% {
+    transform: translate3d(0, 0.04em, 0) scale(1.24, 0.76);
+    opacity: 1;
+  }
+  35% {
+    transform: translate3d(0.42em, -0.56em, 0) scale(0.86, 1.18);
+    opacity: 1;
+  }
+  41% {
+    transform: translate3d(0.86em, 0.03em, 0) scale(1.2, 0.8);
+    opacity: 1;
+  }
+  47% {
+    transform: translate3d(1.38em, -0.42em, 0) scale(0.9, 1.12);
+    opacity: 1;
+  }
+  54% {
+    transform: translate3d(2.05em, -0.1em, 0) scale(0.45, 0.45);
+    opacity: 0;
+  }
+  60% {
+    transform: translate3d(1.95em, -0.68em, 0) scale(0.55, 0.55);
+    opacity: 0;
+  }
+  66% {
+    transform: translate3d(1.32em, -0.58em, 0) scale(0.9, 1.14);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(0.76em, 0.03em, 0) scale(1.18, 0.82);
+    opacity: 1;
+  }
+  77% {
+    transform: translate3d(0.32em, -0.44em, 0) scale(0.88, 1.14);
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(0, 0.04em, 0) scale(1.28, 0.72);
+    opacity: 1;
+  }
+  87% {
+    transform: translate3d(0, -0.16em, 0) scale(0.92, 1.08);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes te-dot-landing-ripple {
+  0%,
+  80% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  83% {
+    transform: scale(1.15);
+    opacity: 0.75;
+  }
+  96%,
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+.te-hero-dot {
+  display: inline-block;
+  position: relative;
+  width: 0.175em;
+  height: 0.175em;
+  margin-left: 0.055em;
+  border-radius: 9999px;
+  background-color: #FF2438;
+  box-shadow: 0 0 18px rgba(255, 36, 56, 0.65);
+  vertical-align: baseline;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  animation: te-dot-bounce-journey 5.4s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+}
+
+.te-hero-dot-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid #FF2438;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: te-dot-landing-ripple 5.4s ease-out infinite;
+}
+
+.te-tunnel-paused .te-hero-dot,
+.te-tunnel-paused .te-hero-dot-ripple {
+  animation-play-state: paused;
+}
+
+/* Minimalist Podcast Live Equalizer Bars */
+@keyframes pod-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  40% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.48);
+  }
+}
+
+.pod-eq-bar {
+  transform-origin: bottom center;
+  animation: pod-eq-bar 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* 3D Kinetic Tunnel Keyframes (Home & Subpage Covers) */
+@keyframes te-tunnel-floor {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes te-tunnel-ceiling {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes te-tunnel-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes te-tunnel-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes te-scroll-drop {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.te-tunnel-floor {
+  animation: te-tunnel-floor 36s linear infinite;
+}
+.te-tunnel-ceiling {
+  animation: te-tunnel-ceiling 36s linear infinite;
+}
+.te-tunnel-left {
+  animation: te-tunnel-left 42s linear infinite;
+}
+.te-tunnel-right {
+  animation: te-tunnel-right 42s linear infinite;
+}
+.te-tunnel-paused .te-tunnel-floor,
+.te-tunnel-paused .te-tunnel-ceiling,
+.te-tunnel-paused .te-tunnel-left,
+.te-tunnel-paused .te-tunnel-right {
+  animation-play-state: paused;
+}
+
+.te-scroll-drop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #E11D2E;
+  transform: translateY(-100%);
+  animation: te-scroll-drop 2.2s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+/* Top 3 Kinetic Stage Keyframes (Dominant Black & White + minimal vivid crimson) */
+@keyframes t3-ray {
+  0% {
+    opacity: 0;
+    transform: translateX(-140px) skewX(-20deg);
+  }
+  20% {
+    opacity: 0.65;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(160px) skewX(-20deg);
+  }
+}
+
+@keyframes t3-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-0.6deg);
+  }
+}
+
+@keyframes t3-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(0deg);
+  }
+  40% {
+    opacity: 0.9;
+    transform: scale(1.08) rotate(45deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.9) rotate(70deg);
+  }
+}
+
+.t3-ray-anim {
+  animation: t3-ray 3.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.t3-logo-float {
+  animation: t3-float 6s ease-in-out infinite;
+}
+
+.t3-twinkle-anim {
+  animation: t3-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Minimalist CSS micro-interactions */
+.editorial-link-row {
+  position: relative;
+  transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: #E11D2E;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link-row:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track-left,
+  .marquee-track-right,
+  .animate-podcast-ticker,
+  .te-hero-dot,
+  .te-hero-dot-ripple,
+  .pod-eq-bar,
+  .te-tunnel-floor,
+  .te-tunnel-ceiling,
+  .te-tunnel-left,
+  .te-tunnel-right,
+  .te-scroll-drop::after,
+  .t3-ray-anim,
+  .t3-logo-float,
+  .t3-twinkle-anim {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

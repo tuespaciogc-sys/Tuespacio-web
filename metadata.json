@@ -1,0 +1,6 @@
+{
+  "name": "Tuespacio — Agencia de Marketing, Estrategia y Contenido",
+  "description": "Agencia de marketing digital, branding y producción audiovisual en Villahermosa, Tabasco. Estrategia antes de creatividad con portafolio interactivo, testimonios en video y panel CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

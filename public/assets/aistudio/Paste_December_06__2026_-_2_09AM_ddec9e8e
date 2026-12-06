@@ -1,0 +1,247 @@
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+.t3,.t3 *{box-sizing:border-box;text-align:left}
+.t3{--r:#e30613;--o:#ff6a00;--g:#ffc400;--k:#0a0707;--c:#161010;--l:#2a1d1d;--e:cubic-bezier(.23,1,.32,1);position:relative;background:var(--k);color:#fff;font-family:inherit;overflow:hidden;padding:0 max(5vw,calc(50vw - 620px)) clamp(80px,9vw,130px)}
+.t3 h2,.t3 h3,.t3 h4,.t3 h5,.t3 p,.t3 ul{margin:0;padding:0;color:inherit;text-transform:none}
+.t3 ul{list-style:none}
+.t3 ::selection{background:var(--g);color:#000}
+.t3 .rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--e),transform 1s var(--e)}
+.t3 .rv.v{opacity:1;transform:none}
+.t3 .hero{position:relative;min-height:min(100svh,940px);display:grid;place-items:center;text-align:center;padding:150px 0 70px}
+.t3 .glow{position:absolute;inset:-20% -30%;pointer-events:none;background:radial-gradient(40% 45% at 50% 42%,rgba(227,6,19,.38),transparent 70%),radial-gradient(30% 30% at 68% 30%,rgba(255,106,0,.25),transparent 70%)}
+.t3 .rays{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.t3 .rays i{position:absolute;height:6px;border-radius:6px;background:var(--r);opacity:0;transform:skewX(-20deg)}
+.t3 .rays i:nth-child(even){background:var(--g)}
+.t3.on .rays i{animation:t3ray 3.2s var(--e) infinite}
+@keyframes t3ray{0%{opacity:0;transform:translateX(-140px) skewX(-20deg)}20%{opacity:.85}60%,100%{opacity:0;transform:translateX(160px) skewX(-20deg)}}
+.t3 .hin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+.t3 .lg{position:relative;width:min(760px,88vw);perspective:1000px}
+.t3 .lg .tl{transform-style:preserve-3d;transition:transform .5s var(--e)}
+.t3 .lg img{display:block;width:100%;height:auto;opacity:0;transform:scale(.72) rotate(-8deg);filter:drop-shadow(0 30px 50px rgba(227,6,19,.35))}
+.t3.on .lg img{animation:t3in 1.1s cubic-bezier(.34,1.56,.64,1) forwards,t3fl 6s ease-in-out 1.2s infinite}
+@keyframes t3in{to{opacity:1;transform:none}}
+@keyframes t3fl{0%,100%{opacity:1;transform:translateY(0) rotate(0)}50%{opacity:1;transform:translateY(-10px) rotate(-.8deg)}}
+.t3 .sp{position:absolute;width:30px;height:30px;fill:var(--g);opacity:0}
+.t3 .sp svg{width:100%;height:100%;display:block}
+.t3.on .sp{animation:t3tw 2.6s ease-in-out infinite}
+.t3 .sp:nth-of-type(1){left:-2%;top:18%;animation-delay:.9s!important}
+.t3 .sp:nth-of-type(2){right:-3%;top:60%;width:22px;height:22px;animation-delay:1.5s!important}
+.t3 .sp:nth-of-type(3){left:46%;top:-6%;width:24px;height:24px;fill:var(--o);animation-delay:2.1s!important}
+.t3 .sp:nth-of-type(4){left:12%;bottom:-4%;width:18px;height:18px;animation-delay:1.2s!important}
+@keyframes t3tw{0%,100%{opacity:0;transform:scale(.6) rotate(0)}40%{opacity:1;transform:scale(1.1) rotate(45deg)}70%{opacity:.8;transform:scale(.9) rotate(70deg)}}
+.t3 .tg{margin-top:26px;font-size:clamp(1.15rem,2.2vw,1.7rem);font-weight:700;letter-spacing:-.02em;line-height:1.25;max-width:30ch;text-align:center!important}
+.t3 .hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;width:min(900px,100%);border:1px solid var(--l);border-radius:22px;overflow:hidden;background:rgba(22,16,16,.7)}
+.t3 .hs div{padding:20px 14px;border-right:1px solid var(--l)}
+.t3 .hs div:last-child{border-right:0}
+.t3 .hs b{display:block;font-size:clamp(1.6rem,3.4vw,2.6rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--g);font-variant-numeric:tabular-nums;text-align:center!important}
+.t3 .hs span{display:block;margin-top:8px;font-size:.82rem;color:#c8b9b9;text-align:center!important}
+.t3 .ac{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.t3 .bt1,.t3 .bt2{display:inline-flex;align-items:center;gap:.5em;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none!important;transition:transform .16s var(--e),background-color .25s ease,color .25s ease}
+.t3 .bt1{background:var(--r);color:#fff!important}
+.t3 .bt2{color:#fff!important;box-shadow:inset 0 0 0 1px #5a3a3a}
+.t3 .bt1:active,.t3 .bt2:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.t3 .bt1:hover{background:#ff1f2c}.t3 .bt2:hover{background:#fff;color:#000!important}}
+.t3 .st{font-size:clamp(2.2rem,5.4vw,4.4rem);font-weight:800;letter-spacing:-.045em;line-height:.95;margin:clamp(100px,11vw,160px) 0 .45em;max-width:18ch}
+.t3 .st em{font-style:normal;color:var(--g)}
+.t3 .sd{color:#c8b9b9;max-width:52ch;margin-bottom:2em;font-size:1.05rem;line-height:1.5}
+.t3 .yt{position:relative;border-radius:26px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 40px 80px -40px rgba(227,6,19,.55);border:1px solid var(--l)}
+.t3 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.t3 .ytm{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:18px}
+.t3 .ytm strong{font-size:1.2rem}
+.t3 .ytm span{display:block;color:#c8b9b9;font-size:.9rem;margin-top:4px}
+.t3 .pg{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.t3 .pb{flex:1;height:12px;border-radius:12px;background:#241818;overflow:hidden}
+.t3 .pb i{display:block;height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,var(--r),var(--o),var(--g));transition:width 1.6s var(--e)}
+.t3 .v .pb i,.t3 .pg.v .pb i{width:64.7%}
+.t3 .pg b{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t3 .trk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.t3 .s{position:relative;padding:16px;border-radius:16px;background:var(--c);border:1px solid var(--l);min-height:116px;display:flex;flex-direction:column;gap:4px;transition:transform .3s var(--e),border-color .3s ease}
+.t3 .s b{font-size:.8rem;color:#c8b9b9}
+.t3 .s span{font-weight:700;line-height:1.2}
+.t3 .s small{margin-top:auto;font-size:.78rem;color:#a99}
+.t3 .s.pub{background:var(--o);border-color:var(--o);color:#1a0a00}
+.t3 .s.pub b,.t3 .s.pub small{color:#4a2200}
+.t3 .s.now{background:var(--g);border-color:var(--g);color:#1a1200}
+.t3 .s.now b,.t3 .s.now small{color:#4a3a00}
+.t3 .s.now em{position:absolute;top:12px;right:12px;font-style:normal;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;display:inline-flex;align-items:center;gap:6px}
+.t3 .s.now em::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--r);animation:t3pl 1.2s ease-in-out infinite}
+@keyframes t3pl{50%{transform:scale(1.6);opacity:.4}}
+.t3 .s.tbd{border-style:dashed;background:transparent}
+@media(hover:hover) and (pointer:fine){.t3 .s:hover{transform:translateY(-2px)}}
+.t3 .leg{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:.82rem;color:#c8b9b9}
+.t3 .leg span{display:inline-flex;align-items:center;gap:8px}
+.t3 .leg i{width:12px;height:12px;border-radius:4px;background:var(--o)}
+.t3 .leg i.y{background:var(--g)}.t3 .leg i.n{background:var(--c);border:1px solid #4a3434}.t3 .leg i.d{background:transparent;border:1px dashed #6a4a4a}
+.t3 .vb{display:grid;gap:10px}
+.t3 .vb li{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 76px;gap:14px;align-items:center}
+.t3 .bn{font-size:.92rem;color:#e6d8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3 .bt{height:26px;border-radius:8px;background:#1d1414;overflow:hidden}
+.t3 .bt i{display:block;height:100%;width:0;border-radius:8px;background:var(--r);transition:width 1.4s var(--e)}
+.t3 .vb li:nth-child(odd) .bt i{background:#c2050f}
+.t3 .vb li.top .bt i{background:var(--g)}
+.t3 .vb.v .bt i{width:var(--w)}
+.t3 .vb li b{font-weight:800;font-variant-numeric:tabular-nums;text-align:right!important}
+.t3 .nt{margin-top:14px;font-size:.82rem;color:#a99}
+.t3 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin;scrollbar-color:#4a3434 transparent}
+.t3 .chips button{appearance:none;-webkit-appearance:none;flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--l);background:var(--c);color:#e6d8d8;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;line-height:1;letter-spacing:0;text-transform:none;transition:background-color .25s ease,color .25s ease,transform .16s var(--e)}
+.t3 .chips button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2a1d1d;font-size:.78rem}
+.t3 .chips button.on{background:#fff;color:#000;border-color:#fff}
+.t3 .chips button.on b{background:var(--r);color:#fff}
+.t3 .chips button:active{transform:scale(.97)}
+.t3 .chips button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.t3 .cps{position:relative;display:grid}
+.t3 .cp{grid-area:1/1;border-radius:28px;background:var(--c);border:1px solid var(--l);padding:clamp(22px,3.4vw,40px);opacity:0;visibility:hidden;transform:translateY(12px) scale(.985);filter:blur(4px);transition:opacity .35s var(--e),transform .45s var(--e),filter .35s var(--e),visibility 0s .45s}
+.t3 .cp.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .45s var(--e),transform .55s var(--e),filter .45s var(--e),visibility 0s}
+.t3 .cp header{display:flex;align-items:center;gap:18px}
+.t3 .cp .no{font-size:clamp(2.6rem,6vw,4.4rem);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--r)}
+.t3 .cp h4{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.t3 .cp header small{color:#c8b9b9}
+.t3 .ds{margin-top:18px;font-size:1.08rem;line-height:1.55;color:#eadcdc;max-width:62ch}
+.t3 .cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:26px}
+.t3 .cg h5{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:10px}
+.t3 .cg li{padding:9px 0;border-bottom:1px solid var(--l);font-weight:600}
+.t3 .km{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.t3 .km div{border-radius:18px;background:#0f0a0a;padding:18px}
+.t3 .km b{display:block;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.t3 .km div:first-child b{color:var(--g)}
+.t3 .km span{display:block;margin-top:6px;font-size:.82rem;color:#c8b9b9}
+.t3 .clip{margin-top:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:16px 18px;border-radius:18px;background:linear-gradient(90deg,rgba(227,6,19,.22),rgba(255,106,0,.1));border:1px solid rgba(227,6,19,.4)}
+.t3 .clip span{width:100%;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#ffb3a8}
+.t3 .clip strong{font-size:1.05rem}
+.t3 .clip b{color:var(--g)}
+.t3 .nx{display:grid;gap:0;border-top:1px solid var(--l)}
+.t3 .nx li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--l);align-items:baseline}
+.t3 .nd{font-weight:700;color:var(--g);font-variant-numeric:tabular-nums}
+.t3 .nx strong{display:block;font-size:1.15rem}
+.t3 .nx strong em{font-style:normal;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;background:var(--g);color:#000;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.t3 .nx small{color:#c8b9b9}
+.t3 .nx li.tbd .nd{color:#a99}
+.t3 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:h}
+.t3 .how li{position:relative;padding:24px 20px 22px;border-radius:22px;background:var(--c);border:1px solid var(--l);font-size:1rem;line-height:1.45;counter-increment:h}
+.t3 .how li::before{content:counter(h);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--r);font-weight:800;margin-bottom:16px}
+.t3 .how li:nth-child(2)::before{background:var(--o)}.t3 .how li:nth-child(3)::before{background:var(--g);color:#000}.t3 .how li:nth-child(4)::before{background:#fff;color:#000}
+.t3 .tms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.t3 .tm{border-radius:26px;padding:28px;background:var(--c);border:1px solid var(--l);position:relative;overflow:hidden;transition:transform .3s var(--e)}
+.t3 .tm::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;opacity:.25;background:var(--r)}
+.t3 .tm.o::after{background:var(--o)}.t3 .tm.g::after{background:var(--g)}
+.t3 .tm h4{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:800;letter-spacing:-.03em;position:relative}
+.t3 .tm p{margin-top:8px;color:#c8b9b9;line-height:1.45;position:relative}
+.t3 .tm ul{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.t3 .tm li{padding:8px 12px;border-radius:999px;background:#0f0a0a;font-size:.9rem;font-weight:600}
+@media(hover:hover) and (pointer:fine){.t3 .tm:hover{transform:translateY(-2px)}}
+.t3 .wv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.t3 .wv a{display:flex;flex-direction:column;gap:6px;min-height:120px;padding:22px;border-radius:22px;background:var(--c);border:1px solid var(--l);color:#fff!important;text-decoration:none!important;transition:transform .3s var(--e),border-color .3s ease}
+.t3 .wv a strong{font-size:1.2rem}
+.t3 .wv a span{color:#c8b9b9;font-size:.9rem}
+.t3 .wv a:active{transform:scale(.98)}
+@media(hover:hover) and (pointer:fine){.t3 .wv a:hover{transform:translateY(-2px);border-color:var(--r)}}
+.t3 .cta{margin-top:clamp(80px,9vw,120px);border-radius:32px;padding:clamp(34px,6vw,72px);background:var(--r);position:relative;overflow:hidden}
+.t3 .cta h3{font-size:clamp(2.2rem,5.4vw,4.4rem);font-weight:800;letter-spacing:-.045em;line-height:.95;max-width:14ch;position:relative}
+.t3 .cta p{margin:14px 0 26px;font-size:1.1rem;max-width:44ch;position:relative;color:#ffe3e0}
+.t3 .cta a{position:relative;display:inline-flex;align-items:center;min-height:54px;padding:0 26px;border-radius:999px;background:#fff;color:#000!important;font-weight:800;text-decoration:none!important;transition:transform .16s var(--e)}
+.t3 .cta a:active{transform:scale(.97)}
+.t3 .cta .cr{position:absolute;right:-30px;bottom:-40px;width:clamp(200px,28vw,360px);opacity:.95;transform:rotate(8deg)}
+.t3 .upd{margin-top:22px;font-size:.8rem;color:#a99}
+@media(max-width:900px){.t3 .hs{grid-template-columns:repeat(2,minmax(0,1fr))}.t3 .hs div:nth-child(2){border-right:0}.t3 .hs div:nth-child(-n+2){border-bottom:1px solid var(--l)}.t3 .how,.t3 .wv{grid-template-columns:repeat(2,minmax(0,1fr))}.t3 .tms{grid-template-columns:minmax(0,1fr)}.t3 .cta .cr{opacity:.25}}
+@media(max-width:600px){.t3 .vb li{grid-template-columns:minmax(0,1fr) 64px}.t3 .vb .bt{grid-column:1/-1;grid-row:2}.t3 .cg,.t3 .km{grid-template-columns:minmax(0,1fr)}.t3 .nx li{grid-template-columns:minmax(0,1fr);gap:4px}.t3 .how,.t3 .wv{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.t3 *,.t3 *::before,.t3 *::after{animation:none!important;transition:opacity .3s ease!important}.t3 .lg img,.t3 .rv{opacity:1!important;transform:none!important}.t3 .sp{opacity:1}}
+/*edw*/@media(min-width:768px){.t3{width:calc(100vw - 120px)}}
+
+.t3 .crd{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:center;gap:0;margin:26px auto 6px;max-width:980px;padding:16px 0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);opacity:0;transform:translateY(12px);animation:t3crd .9s cubic-bezier(.23,1,.32,1) .9s forwards}
+.t3 .crd>div{padding:4px clamp(14px,2.2vw,30px);display:flex;flex-direction:column;gap:5px;align-items:center}
+.t3 .crd>div+div{border-left:1px solid rgba(255,255,255,.14)}
+.t3 .crd dt{font:600 10px/1 Poppins,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--g,#ffc400)}
+.t3 .crd dd{margin:0;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(17px,1.6vw,21px);line-height:1.25;color:#fff}
+.t3 .crd dd small{display:block;font:400 11px/1.4 Poppins,system-ui,sans-serif;font-style:normal;color:rgba(255,255,255,.6);letter-spacing:.02em;margin-top:2px}
+.t3 .crd a{color:#fff;text-decoration:none;background:linear-gradient(var(--o,#ff6a00),var(--o,#ff6a00)) 0 100%/0 1px no-repeat;transition:background-size .35s cubic-bezier(.23,1,.32,1),color .2s ease;padding-bottom:1px}
+.t3 .crd a:focus-visible{outline:2px solid var(--g,#ffc400);outline-offset:3px;border-radius:2px}
+@media (hover:hover) and (pointer:fine){.t3 .crd a:hover{background-size:100% 1px;color:var(--g,#ffc400)}}
+.t3 .crd .amp{font-style:normal;font-family:Poppins,system-ui,sans-serif;font-size:.7em;color:rgba(255,255,255,.5);margin:0 .3em}
+.t3 .crd .dd2{display:flex;gap:clamp(12px,1.6vw,22px);text-align:center}
+.t3 .crd .dd2>span{display:block}
+@keyframes t3crd{to{opacity:1;transform:none}}
+@media (max-width:767px){.t3 .crd{grid-template-columns:1fr;gap:14px;padding:18px 0}.t3 .crd>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.1);padding-top:14px}}
+@media (prefers-reduced-motion:reduce){.t3 .crd{animation:none;opacity:1;transform:none}}
+</style>
+<div class="t3" id="t3">
+<section class="hero"><div class="glow" aria-hidden="true"></div><div class="rays" aria-hidden="true"><i style="left:8%;top:22%;width:120px;animation-delay:0s"></i><i style="left:14%;top:70%;width:180px;animation-delay:0.6s"></i><i style="left:78%;top:28%;width:140px;animation-delay:1.1s"></i><i style="left:84%;top:74%;width:200px;animation-delay:1.7s"></i><i style="left:22%;top:86%;width:90px;animation-delay:2.2s"></i><i style="left:70%;top:12%;width:110px;animation-delay:2.6s"></i></div>
+<div class="hin"><div class="lg"><div class="tl"><img src="https://images.squarespace-cdn.com/content/690b34489cd98e102178a401/619f32e2-e163-4197-a75c-ddb7211acf57/top3-logo-transparente.png?format=1000w" alt="Top 3 Tabasco" width="1116" height="587"></div><span class="sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"/></svg></span><span class="sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"/></svg></span><span class="sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"/></svg></span><span class="sp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"/></svg></span></div>
+<p class="tg">El reality que busca a los 3 mejores creadores de contenido de Tabasco.</p>
+<dl class="crd" aria-label="Créditos de Top 3"><div><dt>Escrito por</dt><dd><a href="https://www.instagram.com/saulitodlcg/" target="_blank" rel="noopener" aria-label="Saúl de la Cruz en Instagram">Saúl de la Cruz</a><small>Director de Tuespacio</small></dd></div><div><dt>Producido por</dt><dd><a href="https://www.instagram.com/peregrinofilms.pa/" target="_blank" rel="noopener" aria-label="Peregrino Films en Instagram">Peregrino Films</a><span class="amp">y</span><a href="https://www.instagram.com/timelapse.agencia/" target="_blank" rel="noopener" aria-label="Timelapse Agencia en Instagram">Timelapse Agencia</a></dd></div><div><dt>Dirigido por</dt><dd class="dd2"><span><a href="https://www.instagram.com/jorgelpazmx/" target="_blank" rel="noopener" aria-label="Jorge Paz en Instagram">Jorge Paz</a><small>Cineasta y director de Timelapse</small></span><span><a href="https://www.instagram.com/saulitodlcg/" target="_blank" rel="noopener" aria-label="Saúl de la Cruz en Instagram">Saúl de la Cruz</a><small>Director de Tuespacio</small></span></dd></div></dl>
+<div class="hs"><div><b data-n="11" data-s=" de 17">11 de 17</b><span>sedes publicadas</span></div><div><b data-n="960" data-p="+" data-s=" mil">+960 mil</b><span>vistas en TikTok</span></div><div><b data-n="250" data-p="+" data-s=" mil">+250 mil</b><span>reproducciones en Facebook</span></div><div><b data-n="7">7</b><span>capítulos en YouTube</span></div></div>
+<div class="ac"><a class="bt1" href="#t3yt">Ver el último capítulo</a><a class="bt2" href="https://wa.me/529932081074?text=Hola%20Tuespacio%2C%20quiero%20que%20mi%20negocio%20sea%20sede%20de%20Top%203" target="_blank" rel="noopener">¿Quieres ser sede?</a></div></div></section>
+<h3 class="st rv" id="t3yt">Nuevo en <em>YouTube.</em></h3>
+<div class="yt rv"><iframe src="https://www.youtube-nocookie.com/embed/SG7VQUMH0ds?rel=0" title="Top 3 Tabasco · Capítulo 7 · Jhonny's Pizza House" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<div class="ytm rv"><div><strong>Capítulo 7 · Jhonny's Pizza House</strong><span>El capítulo completo, 45 minutos.</span></div><a class="bt2" href="https://www.youtube.com/@tuespac1o/videos" target="_blank" rel="noopener">Ver todos en YouTube</a></div>
+<h3 class="st rv">17 sedes. <em>Así va.</em></h3>
+<p class="sd rv">Cuáles ya salieron, cuál se está publicando y cuándo llegan las que faltan.</p>
+<div class="pg rv"><div class="pb"><i></i></div><b>11 / 17</b></div>
+<ol class="trk rv" style="list-style:none;margin:0;padding:0"><li class="s pub"><b>1</b><span>Toro Bravo</span><small>21–23 ago</small></li><li class="s pub"><b>2</b><span>Wings Búnker</span><small>26–31 ago</small></li><li class="s pub"><b>3</b><span>Milagrito</span><small>1–8 sep</small></li><li class="s pub"><b>4</b><span>Flip Out</span><small>9–15 sep</small></li><li class="s pub"><b>5</b><span>La Ruca</span><small>15–24 sep</small></li><li class="s pub"><b>6</b><span>Di Bari Pizzería</span><small>30 sep – 4 oct</small></li><li class="s pub"><b>7</b><span>Jhonny's Pizza House</span><small>7–10 oct</small></li><li class="s pub"><b>8</b><span>La Popular</span><small>14–20 oct</small></li><li class="s pub"><b>9</b><span>Miches San Pedro</span><small>21–23 oct</small></li><li class="s pub"><b>10</b><span>Café La Cabaña</span><small>27 oct – 4 nov</small></li><li class="s pub"><b>11</b><span>Marulio</span><small>26–29 nov</small></li><li class="s now"><b>12</b><span>Leo Restaurante</span><small>30 nov – 3 dic</small><em>Ahora</em></li><li class="s next"><b>13</b><span>La Tina Cantina</span><small>4–7 dic</small></li><li class="s next"><b>14</b><span>Nueve37</span><small>8–11 dic</small></li><li class="s next"><b>15</b><span>Sensei Sushi Bar</span><small>12–15 dic</small></li><li class="s tbd"><b>16</b><span>GO Restaurantes</span><small>Por confirmar</small></li><li class="s tbd"><b>17</b><span>Asociación Ganadera de Centro</span><small>Por confirmar</small></li></ol>
+<div class="leg"><span><i></i>Publicada</span><span><i class="y"></i>Publicándose ahora</span><span><i class="n"></i>Próxima</span><span><i class="d"></i>Fecha por confirmar</span></div>
+<h3 class="st rv">Vistas en TikTok <em>por capítulo.</em></h3>
+<ul class="vb"><li><span class="bn">1. Toro Bravo</span><span class="bt"><i style="--w:15.5%"></i></span><b>34 mil</b></li><li><span class="bn">2. Wings Búnker</span><span class="bt"><i style="--w:40.6%"></i></span><b>89 mil</b></li><li><span class="bn">3. Milagrito</span><span class="bt"><i style="--w:77.2%"></i></span><b>169 mil</b></li><li><span class="bn">4. Flip Out</span><span class="bt"><i style="--w:9.1%"></i></span><b>20 mil</b></li><li><span class="bn">5. La Ruca</span><span class="bt"><i style="--w:19.6%"></i></span><b>43 mil</b></li><li><span class="bn">6. Di Bari Pizzería</span><span class="bt"><i style="--w:11.0%"></i></span><b>24 mil</b></li><li><span class="bn">7. Jhonny's Pizza House</span><span class="bt"><i style="--w:32.4%"></i></span><b>71 mil</b></li><li><span class="bn">8. La Popular</span><span class="bt"><i style="--w:98.2%"></i></span><b>215 mil</b></li><li class="top"><span class="bn">9. Miches San Pedro</span><span class="bt"><i style="--w:100.0%"></i></span><b>219 mil</b></li><li><span class="bn">10. Café La Cabaña</span><span class="bt"><i style="--w:17.8%"></i></span><b>39 mil</b></li><li><span class="bn">11. Marulio</span><span class="bt"><i style="--w:19.6%"></i></span><b>43 mil</b></li></ul>
+<p class="nt">Vistas aproximadas: suma de los clips de cada sede según TikTok. Marulio sigue sumando.</p>
+<h3 class="st rv">Capítulo por <em>capítulo.</em></h3>
+<p class="sd rv">Quién compitió, qué retos jugaron y cómo le fue a cada sede en redes.</p>
+<div class="chips" role="tablist" aria-label="Sedes publicadas"><button type="button" role="tab" data-i="0" aria-selected="false"><b>1</b><span>Toro Bravo</span></button><button type="button" role="tab" data-i="1" aria-selected="false"><b>2</b><span>Wings Búnker</span></button><button type="button" role="tab" data-i="2" aria-selected="false"><b>3</b><span>Milagrito</span></button><button type="button" role="tab" data-i="3" aria-selected="false"><b>4</b><span>Flip Out</span></button><button type="button" role="tab" data-i="4" aria-selected="false"><b>5</b><span>La Ruca</span></button><button type="button" role="tab" data-i="5" aria-selected="false"><b>6</b><span>Di Bari Pizzería</span></button><button type="button" role="tab" data-i="6" aria-selected="false"><b>7</b><span>Jhonny's Pizza House</span></button><button type="button" role="tab" data-i="7" aria-selected="false"><b>8</b><span>La Popular</span></button><button type="button" role="tab" data-i="8" aria-selected="false"><b>9</b><span>Miches San Pedro</span></button><button type="button" role="tab" data-i="9" aria-selected="false"><b>10</b><span>Café La Cabaña</span></button><button type="button" role="tab" data-i="10" aria-selected="true" class="on"><b>11</b><span>Marulio</span></button></div>
+<div class="cps"><article class="cp" data-i="0" role="tabpanel"><header><span class="no">01</span><div><h4>Toro Bravo</h4><small>21–23 ago</small></div></header><p class="ds">El estreno de la temporada. La llegada de los equipos fue lo más visto, y en Facebook el capítulo rindió todavía más que en TikTok.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Carolina Orrico</li><li>Astrid Manzano</li><li>Jaki Pérez</li></ul></div><div><h5>Retos</h5><ul><li>Memorama del menú</li><li>Cortes a ciegas</li><li>Bebidas a ciegas</li></ul></div></div><div class="km"><div><b>34 mil</b><span>vistas en TikTok</span></div><div><b>44 mil</b><span>en Facebook</span></div><div><b>410</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>Llegamos a la primera sede en Toro Bravo</strong><b>13.3 mil vistas</b></div></article><article class="cp" data-i="1" role="tabpanel"><header><span class="no">02</span><div><h4>Wings Búnker</h4><small>26–31 ago</small></div></header><p class="ds">Alitas, boneless y una invitada que se robó la sede: Ilsa Zardoni, embajadora de Cunduacán 2026. Dos clips pasaron de 30 mil vistas.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Carolina Orrico</li><li>Chucho Flores</li><li>Juan Arroniz</li><li>Invitada: Ilsa Zardoni</li></ul></div><div><h5>Retos</h5><ul><li>Duelo de bebidas</li><li>Mímica con Ilsa</li><li>Ruleta de salsas</li></ul></div></div><div class="km"><div><b>89 mil</b><span>vistas en TikTok</span></div><div><b>21 mil</b><span>en Facebook</span></div><div><b>118</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>Capítulo 2: la capital de las alitas</strong><b>40.3 mil vistas</b></div></article><article class="cp" data-i="2" role="tabpanel"><header><span class="no">03</span><div><h4>Milagrito</h4><small>1–8 sep</small></div></header><p class="ds">La rivalidad entre La Remambaramba y Pelo Fino encendió la sede y le dio a Milagrito los clips más comentados de la primera mitad.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Spidermanchoco</li><li>La Remambaramba</li><li>Pelo Fino</li></ul></div><div><h5>Retos</h5><ul><li>Adivina el milagroso</li><li>Abre botellas</li><li>Meseros con audífonos</li></ul></div></div><div class="km"><div><b>169 mil</b><span>vistas en TikTok</span></div><div><b>100 mil</b><span>en Facebook</span></div><div><b>173</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>¿Hizo trampa Pelo Fino?</strong><b>43.7 mil vistas</b></div></article><article class="cp" data-i="3" role="tabpanel"><header><span class="no">04</span><div><h4>Flip Out</h4><small>9–15 sep</small></div></header><p class="ds">Trampolines, goles y los refuerzos más pequeños de la temporada. Gusito Romina sostuvo al equipo Zoque.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Carolina Orrico</li><li>Gusito Romina</li><li>Refuerzos especiales</li></ul></div><div><h5>Retos</h5><ul><li>Gol de campeón</li><li>Carrera de obstáculos</li><li>El pañuelo más veloz</li></ul></div></div><div class="km"><div><b>20 mil</b><span>vistas en TikTok</span></div><div><b>10 mil</b><span>en Facebook</span></div><div><b>201</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>El equipo Zoque con Gusito Romina</strong><b>9.1 mil vistas</b></div></article><article class="cp" data-i="4" role="tabpanel"><header><span class="no">05</span><div><h4>La Ruca</h4><small>15–24 sep</small></div></header><p class="ds">Karaoke, micheladas de mil sabores y pedidos sin hablar en Jalpa de Méndez. El talento de Gusito Romina fue lo más visto.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Spidermanchoco</li><li>Astrid Explora</li><li>Gusito Romina</li></ul></div><div><h5>Retos</h5><ul><li>El micrófono no espera</li><li>Paladar shishero</li><li>Pedido en silencio</li></ul></div></div><div class="km"><div><b>43 mil</b><span>vistas en TikTok</span></div><div><b>20 mil</b><span>en Facebook</span></div><div><b>150</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>Vaya talento de Gusito Romina</strong><b>11.4 mil vistas</b></div></article><article class="cp" data-i="5" role="tabpanel"><header><span class="no">06</span><div><h4>Di Bari Pizzería</h4><small>30 sep – 4 oct</small></div></header><p class="ds">Pizzas a ciegas, Pupo como juez y el porrón de sangría. El 8 de 8 de Jaki Pérez abrió la polémica de la sede.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Carolina Orrico</li><li>Astrid Explora</li><li>Jaki Pérez</li></ul></div><div><h5>Retos</h5><ul><li>Rompecabezas de pizzas</li><li>Mini pizza para Pupo</li><li>El porrón</li></ul></div></div><div class="km"><div><b>24 mil</b><span>vistas en TikTok</span></div><div><b>7.5 mil</b><span>en Facebook</span></div><div><b>189</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>La primera pizzería de Tabasco</strong><b>6.7 mil vistas</b></div></article><article class="cp" data-i="6" role="tabpanel"><header><span class="no">07</span><div><h4>Jhonny's Pizza House</h4><small>7–10 oct</small></div></header><p class="ds">Un rally, comerciales contra el reloj y un juego de sospechas. El comercial de La Remambaramba le dio a la sede su gran arranque.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Aerocultura</li><li>La Remambaramba</li><li>Juan Arroniz</li></ul></div><div><h5>Retos</h5><ul><li>Rally en la pizzería</li><li>Comercial en 10 minutos</li><li>El pueblo duerme</li></ul></div></div><div class="km"><div><b>71 mil</b><span>vistas en TikTok</span></div><div><b>8.5 mil</b><span>en Facebook</span></div><div><b>41</b><span>vistas del capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>¿Podrá La Remambaramba crear un comercial en 10 min?</strong><b>32.3 mil vistas</b></div></article><article class="cp" data-i="7" role="tabpanel"><header><span class="no">08</span><div><h4>La Popular</h4><small>14–20 oct</small></div></header><p class="ds">La segunda sede más vista de la temporada en TikTok. El corrido del pozol de Gusito Romina y las respuestas de Pelo Fino se volvieron virales.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Inundeishon</li><li>Chucho Flores</li><li>Gusito Romina</li><li>Pelo Fino</li></ul></div><div><h5>Retos</h5><ul><li>Adivina la canción</li><li>Preguntas de cultura general</li><li>El trend</li></ul></div></div><div class="km"><div><b>215 mil</b><span>vistas en TikTok</span></div><div><b>16.5 mil</b><span>en Facebook</span></div><div><b>Pronto</b><span>capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>El famoso corrido del pozol</strong><b>77 mil vistas</b></div></article><article class="cp" data-i="8" role="tabpanel"><header><span class="no">09</span><div><h4>Miches San Pedro</h4><small>21–23 oct</small></div></header><p class="ds">Micheladas en Cárdenas y un duelo por el título del influencer más inteligente. La sede con más vistas en TikTok hasta hoy.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Héctor Pestaña</li><li>Madeleine Palacios</li><li>Gusito Romina</li></ul></div><div><h5>Retos</h5><ul><li>La anatomía del drink</li><li>Duelo de preguntas</li><li>Cinco de diecisiete</li></ul></div></div><div class="km"><div><b>219 mil</b><span>vistas en TikTok</span></div><div><b>18 mil</b><span>en Facebook</span></div><div><b>Pronto</b><span>capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>El punto para el más inteligente</strong><b>38 mil vistas</b></div></article><article class="cp" data-i="9" role="tabpanel"><header><span class="no">10</span><div><h4>Café La Cabaña</h4><small>27 oct – 4 nov</small></div></header><p class="ds">Café, adivinanzas y comerciales con tema: en pareja, entre amigos y en familia. Adivinar la bebida del rival fue lo más visto.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Carolina Orrico</li><li>Chucho Flores</li><li>Gusito Romina</li></ul></div><div><h5>Retos</h5><ul><li>Adivina la bebida de tu rival</li><li>Desempate</li><li>Comercial exprés</li></ul></div></div><div class="km"><div><b>39 mil</b><span>vistas en TikTok</span></div><div><b>9 mil</b><span>en Facebook</span></div><div><b>Pronto</b><span>capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>Adivina la bebida de tu rival</strong><b>18 mil vistas</b></div></article><article class="cp on" data-i="10" role="tabpanel"><header><span class="no">11</span><div><h4>Marulio</h4><small>26–29 nov</small></div></header><p class="ds">La mejor cecina de la Chontalpa: adivinar sus ingredientes a ciegas y la primera ronda para encontrar al rival más débil y al más inteligente.</p><div class="cg"><div><h5>Elenco</h5><ul><li>Madeleine Palacios</li><li>La Chanchis Gallegos</li><li>ChamoyConGlitter</li></ul></div><div><h5>Retos</h5><ul><li>Ingredientes de la cecina</li><li>El rival más débil</li></ul></div></div><div class="km"><div><b>43 mil</b><span>vistas en TikTok</span></div><div><b>En curso</b><span>en Facebook</span></div><div><b>Pronto</b><span>capítulo en YouTube</span></div></div><div class="clip"><span>Clip más visto</span><strong>Ya encontramos al rival más débil</strong><b>18 mil vistas</b></div></article></div>
+<h3 class="st rv">Lo que <em>viene.</em></h3>
+<ul class="nx rv"><li class="now"><span class="nd">30 nov – 3 dic</span><div><strong>12. Leo Restaurante <em>ahora</em></strong><small>Retos del día 1 al 3 · capítulo completo el jue 3 dic</small></div></li><li class="next"><span class="nd">4–7 dic</span><div><strong>13. La Tina Cantina</strong><small>Retos del día 1 al 3 · capítulo completo el lun 7 dic</small></div></li><li class="next"><span class="nd">8–11 dic</span><div><strong>14. Nueve37</strong><small>Retos del día 1 al 3 · capítulo completo el vie 11 dic</small></div></li><li class="next"><span class="nd">12–15 dic</span><div><strong>15. Sensei Sushi Bar</strong><small>Retos del día 1 al 3 · capítulo completo el mar 15 dic</small></div></li><li class="tbd"><span class="nd">Por confirmar</span><div><strong>16. GO Restaurantes</strong><small>Se anunciará pronto</small></div></li><li class="tbd"><span class="nd">Por confirmar</span><div><strong>17. Asociación Ganadera de Centro</strong><small>Se anunciará pronto</small></div></li></ul>
+<p class="upd">Fechas estimadas; pueden moverse. Última actualización: 30 de noviembre de 2026.</p>
+<h3 class="st rv">Cómo se <em>juega.</em></h3>
+<ol class="how rv" style="list-style:none;margin:0;padding:0"><li>Cada sede tiene 3 retos, y cada reto sale en 3 partes.</li><li>Un reto por día: las tres partes a las 11 am, 5 pm y 7 pm.</li><li>Al cuarto día sale el capítulo completo en Facebook y YouTube.</li><li>Cada equipo manda a un representante por sede, y en cada reto se juega un punto.</li></ol>
+<h3 class="st rv">Los <em>equipos.</em></h3>
+<div class="tms"><div class="tm r rv"><h4>Olmeca</h4><p>Los pioneros: experiencia, liderazgo y originalidad.</p><ul><li>Carolina Orrico</li><li>Spidermanchoco</li><li>Inundeishon</li><li>Aerocultura</li></ul></div><div class="tm o rv"><h4>Yokot'an</h4><p>Los herederos del río: adaptación, comunicación y trabajo en equipo.</p><ul><li>La Remambaramba</li><li>Astrid Explora</li><li>Chucho Flores</li></ul></div><div class="tm g rv"><h4>Zoque</h4><p>La nueva generación que mantiene viva la historia.</p><ul><li>Jaki Pérez</li><li>Juan Arroniz</li><li>Pelo Fino</li><li>Gusito Romina</li></ul></div></div>
+<h3 class="st rv">Dónde <em>verlo.</em></h3>
+<div class="wv rv"><a href="https://www.tiktok.com/@tuespaci0" target="_blank" rel="noopener"><strong>TikTok</strong><span>Los retos, día a día</span></a><a href="https://www.facebook.com/tuespaciogc" target="_blank" rel="noopener"><strong>Facebook</strong><span>Retos y capítulos completos</span></a><a href="https://www.youtube.com/@tuespac1o" target="_blank" rel="noopener"><strong>YouTube</strong><span>Capítulos completos</span></a><a href="https://www.instagram.com/tuespaciomedios_" target="_blank" rel="noopener"><strong>Instagram</strong><span>@tuespaciomedios_</span></a></div>
+<div class="cta rv"><img class="cr" src="https://images.squarespace-cdn.com/content/690b34489cd98e102178a401/619f32e2-e163-4197-a75c-ddb7211acf57/top3-logo-transparente.png?format=1000w" alt="" aria-hidden="true"><h3>¿Quieres que tu negocio sea sede?</h3><p>Llevamos a los equipos a tu negocio y tu marca sale en cada reto, en TikTok, Facebook y YouTube.</p><a href="https://wa.me/529932081074?text=Hola%20Tuespacio%2C%20quiero%20que%20mi%20negocio%20sea%20sede%20de%20Top%203" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></div>
+</div>
+<script>
+(function(){var r=document.getElementById('t3');if(!r||r.__on)return;r.__on=1;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,s=r.closest('section.page-section')||r.closest('section:not(.hero)');
+function fit(){r.style.marginLeft='0';r.style.marginTop='0';var b=r.getBoundingClientRect();r.style.marginLeft=(-b.left)+'px';r.style.width=document.documentElement.clientWidth+'px';if(s){r.style.marginTop=(s.getBoundingClientRect().top-r.getBoundingClientRect().top)+'px'}}
+function trim(){if(!s)return;s.style.marginBottom='0';var g=s.getBoundingClientRect().bottom-r.getBoundingClientRect().bottom;if(g>2)s.style.marginBottom=(-g)+'px'}
+fit();trim();addEventListener('resize',function(){fit();trim()});setTimeout(function(){fit();trim()},800);addEventListener('load',trim);
+if(window.ResizeObserver){var tt;new ResizeObserver(function(){clearTimeout(tt);tt=setTimeout(trim,120)}).observe(r)}
+setTimeout(function(){r.classList.add('on')},100);
+function cnt(el){var to=+el.dataset.n,p=el.dataset.p||'',sx=el.dataset.s||'';if(RM)return;var t0=performance.now();(function f(n){var k=Math.min(1,(n-t0)/1500);k=1-Math.pow(1-k,4);el.textContent=p+Math.round(to*k)+sx;if(k<1)requestAnimationFrame(f)})(t0)}
+setTimeout(function(){r.querySelectorAll('.hs [data-n]').forEach(cnt)},500);
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+r.querySelectorAll('.rv,.vb').forEach(function(el){io.observe(el)});
+var ch=r.querySelectorAll('.chips button'),ps=r.querySelectorAll('.cp');
+function sel(i,focus){ch.forEach(function(b){var on=+b.dataset.i===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});ps.forEach(function(p){p.classList.toggle('on',+p.dataset.i===i)});var a=r.querySelector('.chips button.on');if(a)a.scrollIntoView({block:'nearest',inline:'center',behavior:RM?'auto':'smooth'})}
+ch.forEach(function(b){b.addEventListener('click',function(){sel(+b.dataset.i)});b.addEventListener('keydown',function(e){var i=+b.dataset.i;if(e.key==='ArrowRight'){e.preventDefault();sel(Math.min(ch.length-1,i+1),true)}if(e.key==='ArrowLeft'){e.preventDefault();sel(Math.max(0,i-1),true)}})});
+ch.forEach(function(b){b.tabIndex=b.classList.contains('on')?0:-1});
+if(!RM&&matchMedia('(pointer:fine)').matches){var tl=r.querySelector('.lg .tl'),hero=r.querySelector('.hero'),tx=0,ty=0,cx=0,cy=0,run=false;
+ function lp(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;tl.style.transform='rotateX('+cy.toFixed(2)+'deg) rotateY('+cx.toFixed(2)+'deg)';if(Math.abs(tx-cx)+Math.abs(ty-cy)>.02)requestAnimationFrame(lp);else run=false}
+ hero.addEventListener('pointermove',function(e){var b=hero.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*14;ty=-((e.clientY-b.top)/b.height-.5)*10;if(!run){run=true;requestAnimationFrame(lp)}});
+ hero.addEventListener('pointerleave',function(){tx=0;ty=0;if(!run){run=true;requestAnimationFrame(lp)}})}
+})();
+</script>
+<style id="te-global-css">
+@keyframes teTie{0%{transform:rotate(-140deg) scale(.2);opacity:0;filter:blur(6px)}30%{transform:rotate(22deg) scale(1.18);opacity:1;filter:blur(0)}46%{transform:rotate(-14deg) scale(.86,1.12)}58%{transform:rotate(9deg) scale(1.12,.9)}66%{transform:rotate(-5deg) scale(.97,1.04)}78%{transform:rotate(3deg) scale(1.02)}100%{transform:rotate(0) scale(1)}}
+@keyframes teSway{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-1.5deg)}}
+@keyframes teSnap{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+.te-logo{position:relative;display:inline-block;transform-origin:62% 38%;animation:teTie 1.9s cubic-bezier(.22,1,.36,1) .15s both}
+.te-logo.idle{animation:teSway 5.5s ease-in-out infinite}
+.te-logo.retie{animation:teTie 1.4s cubic-bezier(.22,1,.36,1) both}
+.te-knot{position:absolute;left:66%;top:28%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;opacity:0}
+.te-knot i{position:absolute;left:50%;top:50%;width:2px;height:12px;background:#fff;border-radius:2px;transform-origin:50% 23px;margin:-23px 0 0 -1px}
+.te-knot.go{animation:teSnap .7s ease-out both}
+.te-page-in{animation:tePageIn .8s cubic-bezier(.16,1,.3,1) both}
+@keyframes tePageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.te-cur{position:fixed;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#0b0b0b;pointer-events:none;z-index:10001;mix-blend-mode:difference;background:#fff;transform:translate(-50%,-50%);transition:width .3s cubic-bezier(.16,1,.3,1),height .3s cubic-bezier(.16,1,.3,1);display:grid;place-items:center;font:700 11px/1 inherit;color:#0b0b0b}
+.te-cur.big{width:74px;height:74px}
+.te-cur span{opacity:0;transition:opacity .2s;font-family:inherit;letter-spacing:.04em}.te-cur.big span{opacity:1}
+@media (hover:none),(prefers-reduced-motion:reduce){.te-cur{display:none}}
+@media (prefers-reduced-motion:reduce){.te-logo,.te-logo.idle,.te-logo.retie{animation:none}}
+</style>
+<script>(function(){if(window.__teGlobal)return;window.__teGlobal=1;
+var img=document.querySelector('header .header-title-logo img')||document.querySelector('header img');
+if(img){var a=img.parentElement;var w=document.createElement('span');w.className='te-logo';a.insertBefore(w,img);w.appendChild(img);var k=document.createElement('span');k.className='te-knot';for(var i=0;i<8;i++){var s=document.createElement('i');s.style.transform='rotate('+(i*45)+'deg)';k.appendChild(s)}w.appendChild(k);
+function tie(cls){w.classList.remove('idle','retie');void w.offsetWidth;w.classList.add(cls||'retie');setTimeout(function(){k.classList.remove('go');void k.offsetWidth;k.classList.add('go')},cls?1100:820);setTimeout(function(){w.classList.remove('retie');w.classList.add('idle')},cls?1900:1400)}
+setTimeout(function(){k.classList.add('go')},1250);setTimeout(function(){w.classList.add('idle')},2100);
+w.addEventListener('mouseenter',function(){tie()});}
+var art=document.querySelector('main')||document.body;art.classList.add('te-page-in');
+if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.createElement('div');c.className='te-cur';c.innerHTML='<span>Ver</span>';document.body.appendChild(c);var x=0,y=0,cx=0,cy=0;addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY});(function loop(){cx+=(x-cx)*.22;cy+=(y-cy)*.22;c.style.left=cx+'px';c.style.top=cy+'px';requestAnimationFrame(loop)})();document.addEventListener('pointerover',function(e){var t=e.target.closest&&e.target.closest('.cl,.rl,.ex-img,[data-cur]');c.classList.toggle('big',!!t);if(t&&t.dataset.cur)c.querySelector('span').textContent=t.dataset.cur;else c.querySelector('span').textContent='Ver'})}
+})();</script>

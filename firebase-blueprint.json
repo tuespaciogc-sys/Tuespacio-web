@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global editable settings for the Tuespacio marketing agency landing page.",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "minLength": 10, "maxLength": 360 },
+        "heroCtaLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "clientsMetricValue": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "clientsMetricLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "yearsMetricValue": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "yearsMetricLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "productionsMetricValue": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "productionsMetricLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "whatsappNumber": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[0-9+\\s-]{10,20}$" },
+        "contactEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "instagramHandle": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroTitle",
+        "heroSubtitle",
+        "heroCtaLabel",
+        "clientsMetricValue",
+        "clientsMetricLabel",
+        "yearsMetricValue",
+        "yearsMetricLabel",
+        "productionsMetricValue",
+        "productionsMetricLabel",
+        "whatsappNumber",
+        "contactEmail",
+        "location",
+        "instagramHandle",
+        "seeded",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Agency service offering displayed in the interactive service portfolio.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": ["Estrategia", "Branding", "Audiovisual", "Digitalización"]
+        },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 420 },
+        "deliverables": { "type": "array", "description": "Up to 8 concise deliverables" },
+        "timeline": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order",
+        "title",
+        "category",
+        "summary",
+        "deliverables",
+        "timeline",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio case study with quantified business impact.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "industry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": {
+          "type": "string",
+          "enum": ["Estrategia", "Branding", "Audiovisual", "Digitalización"]
+        },
+        "headlineMetric": { "type": "string", "minLength": 2, "maxLength": 90 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 480 },
+        "challenge": { "type": "string", "minLength": 4, "maxLength": 420 },
+        "solution": { "type": "string", "minLength": 4, "maxLength": 420 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order",
+        "clientName",
+        "industry",
+        "category",
+        "headlineMetric",
+        "summary",
+        "challenge",
+        "solution",
+        "imageUrl",
+        "featured",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Video testimonial entry supporting vertical (9:16) and horizontal (16:9) formats.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "company": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 360 },
+        "outcomeMetric": { "type": "string", "minLength": 2, "maxLength": 90 },
+        "videoUrl": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "posterUrl": { "type": "string", "maxLength": 500 },
+        "orientation": { "type": "string", "enum": ["vertical", "horizontal"] },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order",
+        "clientName",
+        "role",
+        "company",
+        "quote",
+        "outcomeMetric",
+        "videoUrl",
+        "posterUrl",
+        "orientation",
+        "duration",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Prospective client inquiry captured by the dynamic contact form (strict PII isolation).",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 25 },
+        "services": { "type": "array", "description": "Selected services (1 to 6 items)" },
+        "budgetRange": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "timeline": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "currentPresence": { "type": "string", "maxLength": 200 },
+        "projectDetails": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "status": {
+          "type": "string",
+          "enum": ["nuevo", "contactado", "propuesta", "cerrado"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "businessName",
+        "email",
+        "phone",
+        "services",
+        "budgetRange",
+        "timeline",
+        "currentPresence",
+        "projectDetails",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record granting CMS and lead management access.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 120 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global site configuration document ('main')."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Editable agency services catalog."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Editable agency portfolio case studies."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Editable video testimonials."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Private prospective client leads submitted via contact form."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC registry."
+    }
+  }
+}
