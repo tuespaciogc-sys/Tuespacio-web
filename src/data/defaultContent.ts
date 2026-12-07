@@ -458,7 +458,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   heroCtaLabel: 'Cotizar',
   clientsMetricValue: '132 MIL',
   clientsMetricLabel: 'Facebook',
-  yearsMetricValue: '147 MIL',
+  yearsMetricValue: '148 MIL',
   yearsMetricLabel: 'TikTok',
   productionsMetricValue: '6 M',
   productionsMetricLabel: 'de likes',

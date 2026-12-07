@@ -55,9 +55,10 @@ function normalizeSiteConfig(raw: SiteConfig): SiteConfig {
       ? merged.clientsMetricValue
       : DEFAULT_SITE_CONFIG.clientsMetricValue,
     clientsMetricLabel: 'Facebook',
-    yearsMetricValue: yearsLabel.includes('tiktok')
-      ? merged.yearsMetricValue
-      : DEFAULT_SITE_CONFIG.yearsMetricValue,
+    yearsMetricValue:
+      yearsLabel.includes('tiktok') && merged.yearsMetricValue.trim().toUpperCase() !== '147 MIL'
+        ? merged.yearsMetricValue
+        : DEFAULT_SITE_CONFIG.yearsMetricValue,
     yearsMetricLabel: 'TikTok',
     productionsMetricValue: likesLabel.includes('like')
       ? merged.productionsMetricValue
