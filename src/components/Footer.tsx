@@ -30,8 +30,8 @@ export function Footer({ config, onNavigate }: FooterProps) {
   return (
     <footer className="bg-[#0B0B0D] text-neutral-300 border-t border-white/10">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-          <div className="md:col-span-4 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          <div className="sm:col-span-2 md:col-span-4 space-y-4">
             <button
               type="button"
               onClick={() => onNavigate('/')}
@@ -107,13 +107,13 @@ export function Footer({ config, onNavigate }: FooterProps) {
                   className="inline-flex items-center gap-1.5 hover:text-white transition-colors w-fit"
                 >
                   <span>{label}</span>
-                  <DiagonalArrowIcon className="w-3.5 h-3.5 text-neutral-500" />
+                  <DiagonalArrowIcon className="w-3.5 h-3.5 text-neutral-400" />
                 </a>
               ))}
             </div>
           </div>
 
-          <div className="md:col-span-2 space-y-2.5 text-sm">
+          <div className="sm:col-span-2 md:col-span-2 space-y-2.5 text-sm">
             <p className="text-[11px] uppercase tracking-[0.16em] text-neutral-500 mb-3">Contacto</p>
             <a
               href={`https://wa.me/${whatsappDigits}`}

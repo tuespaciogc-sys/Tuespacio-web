@@ -227,7 +227,7 @@ export function ServicesSection({
                     </div>
 
                     {/* Right: Price + Direct Action */}
-                    <div className="lg:col-span-3 flex flex-row lg:flex-col items-end justify-between lg:justify-center gap-5 border-t lg:border-t-0 border-white/12 pt-5 lg:pt-0">
+                    <div className="lg:col-span-3 flex flex-wrap sm:flex-nowrap lg:flex-col items-center sm:items-end justify-between lg:justify-center gap-4 border-t lg:border-t-0 border-white/12 pt-5 lg:pt-0">
                       <div className="text-left lg:text-right">
                         <p className="text-3xl sm:text-4xl font-bold tracking-tight leading-none font-display tabular-nums">
                           {amount}
@@ -315,7 +315,7 @@ export function ServicesSection({
                       )}
 
                       {item.tiers.length > 1 && (
-                        <div className="grid grid-cols-2 gap-2 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                           {item.tiers.map((tier, tIdx) => {
                             const selected = tIdx === activeTierIdx;
                             return (

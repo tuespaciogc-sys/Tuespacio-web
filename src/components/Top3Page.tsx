@@ -666,13 +666,13 @@ export function Top3Page({ config, onBackHome, onApplyTop3 }: Top3PageProps) {
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                <span className="relative z-10 w-20 h-20 rounded-full bg-[#E11D2E] text-white grid place-items-center transition-transform duration-300 group-hover:scale-110">
-                  <Play className="w-8 h-8 fill-current ml-1" />
+                <span className="relative z-10 w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#E11D2E] text-white grid place-items-center transition-transform duration-300 group-hover:scale-110">
+                  <Play className="w-6 h-6 sm:w-8 sm:h-8 fill-current ml-0.5 sm:ml-1" />
                 </span>
-                <p className="relative z-10 mt-5 font-display text-xl sm:text-3xl font-bold tracking-tight text-white">
+                <p className="relative z-10 mt-3 sm:mt-5 font-display text-base sm:text-3xl font-bold tracking-tight text-white">
                   Capítulo 7 · Jhonny&apos;s Pizza House
                 </p>
-                <p className="relative z-10 text-sm sm:text-base text-white/85 mt-1.5">
+                <p className="relative z-10 text-xs sm:text-base text-white/85 mt-1 sm:mt-1.5">
                   Capítulo completo · 45 minutos
                 </p>
               </button>
@@ -867,7 +867,7 @@ export function Top3Page({ config, onBackHome, onApplyTop3 }: Top3PageProps) {
                 onClick={() => jumpToChapter(idx)}
                 className="group grid grid-cols-12 gap-3 items-center cursor-pointer py-1"
               >
-                <span className="col-span-5 sm:col-span-3 text-xs sm:text-sm text-neutral-300 group-hover:text-white transition-colors truncate">
+                <span className="col-span-4 sm:col-span-3 text-xs sm:text-sm text-neutral-300 group-hover:text-white transition-colors truncate">
                   {Number(chap.num)}. {chap.name}
                 </span>
                 <div className="col-span-5 sm:col-span-7 h-5 rounded-md bg-[#161618] overflow-hidden">
@@ -884,7 +884,7 @@ export function Top3Page({ config, onBackHome, onApplyTop3 }: Top3PageProps) {
                   />
                 </div>
                 <b
-                  className={`col-span-2 text-right font-display tabular-nums text-xs sm:text-sm font-bold ${
+                  className={`col-span-3 sm:col-span-2 text-right font-display tabular-nums text-xs sm:text-sm font-bold whitespace-nowrap ${
                     chap.isTopTikTok ? 'text-white' : 'text-neutral-300'
                   }`}
                 >

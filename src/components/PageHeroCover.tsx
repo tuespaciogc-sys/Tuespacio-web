@@ -183,7 +183,7 @@ export function PageHeroCover({
   return (
     <div
       ref={stageRef}
-      className={`relative h-[calc(100svh-56px)] sm:h-[calc(100svh-64px)] min-h-[540px] max-h-[920px] bg-[#0B0B0D] text-white overflow-hidden isolate select-none border-b border-white/10 ${
+      className={`relative h-[calc(100svh-56px)] sm:h-[calc(100svh-64px)] min-h-[480px] sm:min-h-[560px] max-h-[920px] bg-[#0B0B0D] text-white overflow-hidden isolate select-none border-b border-white/10 ${
         paused ? 'te-tunnel-paused' : ''
       }`}
     >
@@ -426,11 +426,11 @@ export function PageHeroCover({
       />
 
       {/* Top Rail: Back Home + Optional Right Badge */}
-      <div className="absolute inset-x-0 top-0 z-[5] max-w-[1200px] mx-auto px-5 sm:px-8 pt-6 sm:pt-8 flex items-center justify-between gap-4">
+      <div className="absolute inset-x-0 top-0 z-[5] max-w-[1200px] mx-auto px-5 sm:px-8 pt-4 sm:pt-8 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onBackHome}
-          className="min-h-[40px] inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-400 hover:text-white transition-colors"
+          className="min-h-[40px] inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-neutral-300 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Volver al inicio</span>
@@ -442,10 +442,10 @@ export function PageHeroCover({
       {/* Centered Animated Title Stage */}
       <div
         ref={contentRef}
-        className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center will-change-transform"
+        className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-5 sm:px-8 pt-14 pb-16 text-center will-change-transform"
       >
         <p
-          className={`text-[11px] font-semibold tracking-[0.24em] uppercase text-[#E11D2E] mb-4 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`text-[11px] font-semibold tracking-[0.24em] uppercase text-[#E11D2E] mb-3 sm:mb-4 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
             mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
           }`}
         >
@@ -453,11 +453,11 @@ export function PageHeroCover({
         </p>
 
         <h1
-          className={`font-display font-bold tracking-[-0.04em] leading-[0.98] text-white w-full max-w-[1040px] transition-[opacity,transform,filter] duration-[1000ms] delay-75 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`font-display font-bold tracking-[-0.04em] leading-[1.02] sm:leading-[0.98] text-white w-full max-w-[1040px] transition-[opacity,transform,filter] duration-[1000ms] delay-75 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             mounted ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-6 blur-[10px]'
           }`}
           style={{
-            fontSize: 'clamp(2.6rem, 7.2vw, 6.1rem)',
+            fontSize: 'clamp(2.05rem, 6.8vw, 5.8rem)',
             textShadow: '0 10px 36px rgba(0, 0, 0, 0.65)',
           }}
         >

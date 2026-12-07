@@ -523,14 +523,14 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
           }}
         />
 
-        {/* Foreground Kinetic Editorial Headline & Minimalist Actions (No location subtitle) */}
+        {/* Foreground Kinetic Editorial Headline (No location subtitle, No hero buttons) */}
         <div
           ref={contentRef}
-          className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center will-change-transform"
+          className="absolute inset-0 z-[4] flex flex-col items-center justify-center px-5 sm:px-8 text-center will-change-transform"
         >
           <h1
-            className="font-display font-bold tracking-[-0.04em] leading-[0.98] text-white w-full max-w-[1120px]"
-            style={{ fontSize: 'clamp(2.55rem, 7.4vw, 6.4rem)' }}
+            className="font-display font-bold tracking-[-0.04em] leading-[1.02] sm:leading-[0.98] text-white w-full max-w-[1120px]"
+            style={{ fontSize: 'clamp(1.9rem, 7.2vw, 6.2rem)' }}
           >
             {/* 3D Vertical Flip Drum: somos tuagencia / somos tuproducción / somos tuasesoría */}
             <span
@@ -612,7 +612,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
 
       {/* 2. COMPACT REACH METRICS RAIL (Crisp White Facebook & TikTok Buttons + Likes + Marcas) */}
       <div className="js-home-metrics bg-[#0B0B0D] text-white border-t border-white/10">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 sm:py-18 grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-12 sm:py-16 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10">
           <a
             href={OFFICIAL_LINKS.facebook}
             target="_blank"
@@ -672,7 +672,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
           marqueePaused ? 'marquee-paused' : ''
         }`}
       >
-        <div className="js-home-logos-head max-w-[1200px] mx-auto px-5 sm:px-8 mb-10 flex items-end justify-between gap-4">
+        <div className="js-home-logos-head max-w-[1200px] mx-auto px-5 sm:px-8 mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E11D2E] mb-2">
               Trayectoria
@@ -682,7 +682,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between sm:justify-end gap-3">
             <button
               type="button"
               onClick={() => onNavigate('/portafolio')}
@@ -800,19 +800,22 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                 type="button"
                 data-cursor={item.cursor}
                 onClick={() => onNavigate(item.route)}
-                className="js-home-route-row editorial-link-row group w-full py-8 sm:py-10 px-2 sm:px-4 text-left grid grid-cols-12 gap-4 items-center hover:bg-[#F6F6F5] focus-visible:outline-2 focus-visible:outline-[#E11D2E]"
+                className="js-home-route-row editorial-link-row group w-full py-7 sm:py-10 px-1 sm:px-4 text-left grid grid-cols-12 gap-3 sm:gap-4 items-center hover:bg-[#F6F6F5] focus-visible:outline-2 focus-visible:outline-[#E11D2E]"
               >
-                <span className="col-span-2 sm:col-span-1 font-display tabular-nums text-xs sm:text-sm font-semibold text-neutral-400 group-hover:text-[#E11D2E] transition-colors">
+                <span className="col-span-2 sm:col-span-1 font-display tabular-nums text-xs sm:text-sm font-semibold text-neutral-400 group-hover:text-[#E11D2E] transition-colors self-start sm:self-center pt-1 sm:pt-0">
                   {item.num}
                 </span>
 
                 <div className="col-span-8 sm:col-span-4">
-                  <span className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0B0B0D] block leading-none">
+                  <span className="font-display text-xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0B0B0D] block leading-tight sm:leading-none">
                     {item.title}{' '}
                     <span className="font-editorial font-normal text-neutral-500 group-hover:text-[#E11D2E] transition-colors">
                       {item.accentWord}
                     </span>
                   </span>
+                  <p className="sm:hidden mt-2 text-xs text-neutral-600 leading-relaxed pr-2">
+                    {item.subtitle}
+                  </p>
                 </div>
 
                 <p className="hidden sm:block sm:col-span-5 text-sm text-neutral-600 leading-relaxed pr-4">
@@ -823,7 +826,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                   <span className="hidden lg:inline text-xs font-medium tracking-wider uppercase text-neutral-400 group-hover:text-[#0B0B0D] transition-colors">
                     {item.route}
                   </span>
-                  <span className="w-10 h-10 rounded-full border border-black/15 group-hover:border-[#0B0B0D] group-hover:bg-[#0B0B0D] text-[#0B0B0D] group-hover:text-white inline-flex items-center justify-center transition-all duration-300 shrink-0">
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-black/15 group-hover:border-[#0B0B0D] group-hover:bg-[#0B0B0D] text-[#0B0B0D] group-hover:text-white inline-flex items-center justify-center transition-all duration-300 shrink-0">
                     <DiagonalArrowIcon className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>

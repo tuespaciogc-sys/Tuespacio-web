@@ -2,7 +2,7 @@ export const TOP3_LOGO_URL =
   'https://images.squarespace-cdn.com/content/690b34489cd98e102178a401/619f32e2-e163-4197-a75c-ddb7211acf57/top3-logo-transparente.png?format=1000w';
 
 export const TOP3_YOUTUBE_EMBED = 'https://www.youtube-nocookie.com/embed/SG7VQUMH0ds?rel=0';
-export const TOP3_YOUTUBE_CHANNEL = 'https://www.youtube.com/@tuespac1o/videos';
+export const TOP3_YOUTUBE_CHANNEL = 'https://www.youtube.com/@tuespac1o';
 export const TOP3_YOUTUBE_HOME = 'https://www.youtube.com/@tuespac1o';
 
 // Official unaltered YouTube preview cover for Capítulo 7 (SG7VQUMH0ds)

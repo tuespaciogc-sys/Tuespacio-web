@@ -201,12 +201,12 @@ export function PortfolioSection({
                       item.id === 'foto-04' ? 'object-top scale-[1.06]' : 'object-center'
                     }`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-300">
+                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
                       {item.tag}
                     </p>
-                    <p className="font-display text-base font-bold text-white leading-tight mt-0.5">
+                    <p className="font-display text-sm sm:text-base font-bold text-white leading-tight mt-0.5">
                       {item.title}
                     </p>
                   </div>
@@ -240,12 +240,12 @@ export function PortfolioSection({
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4 sm:p-5">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3.5 sm:p-5">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
+                      <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
                         {item.tag}
                       </p>
-                      <p className="font-display text-sm sm:text-base font-bold text-white leading-tight mt-0.5">
+                      <p className="font-display text-xs sm:text-base font-bold text-white leading-tight mt-0.5">
                         {item.title}
                       </p>
                     </div>
@@ -351,7 +351,7 @@ export function PortfolioSection({
 
         {/* Minimal Internal Footer Action */}
         <div
-          className={`mt-12 pt-6 border-t flex items-center justify-between gap-4 text-xs sm:text-sm ${
+          className={`mt-12 pt-6 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 text-xs sm:text-sm ${
             activeTab === 'reels' ? 'border-white/10 text-neutral-400' : 'border-black/10 text-neutral-600'
           }`}
         >

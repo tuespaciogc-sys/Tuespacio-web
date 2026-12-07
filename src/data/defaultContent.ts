@@ -6,7 +6,7 @@ export const OFFICIAL_LINKS = {
   facebook: 'https://www.facebook.com/tuespaciogc',
   instagram: 'https://www.instagram.com/tuespaciomedios_',
   tiktok: 'https://www.tiktok.com/@tuespaci0',
-  youtube: 'https://www.youtube.com/@tuespacio',
+  youtube: 'https://www.youtube.com/@tuespac1o',
   whatsappBase: 'https://wa.me/529932081074',
 } as const;
 

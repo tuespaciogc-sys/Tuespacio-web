@@ -311,7 +311,7 @@ export function PodcastPage({ config, onBackHome, onBookPodcast }: PodcastPagePr
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-12 gap-4 items-end">
+          <div className="lg:col-span-7 grid grid-cols-12 gap-3 sm:gap-4 items-end">
             <figure className="js-pod-photo col-span-7 relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#141416]">
               <ParallaxMedia offset={16} className="w-full h-full">
                 <img
@@ -320,13 +320,13 @@ export function PodcastPage({ config, onBackHome, onBookPodcast }: PodcastPagePr
                   className="w-full h-[112%] -mt-[6%] object-cover object-top"
                 />
               </ParallaxMedia>
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent px-4 py-3 flex items-center justify-between text-[11px] font-medium text-white/85">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between text-[11px] font-medium text-white/85">
                 <span>Cabina Tuespacio</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E]" />
               </figcaption>
             </figure>
 
-            <figure className="js-pod-photo col-span-5 relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#141416] -mb-4">
+            <figure className="js-pod-photo col-span-5 relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/12 bg-[#141416] sm:-mb-4">
               <ParallaxMedia offset={22} className="w-full h-full">
                 <img
                   src={PODCAST_STUDIO_PHOTOS.studioMonitor}
@@ -534,12 +534,12 @@ export function PodcastPage({ config, onBackHome, onBookPodcast }: PodcastPagePr
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
               {/* Interactive Format Filter */}
               <div
                 role="tablist"
                 aria-label="Filtrar episodios del podcast"
-                className="flex items-center gap-1 p-1 rounded-full bg-[#141416] border border-white/12"
+                className="flex items-center gap-1 p-1 rounded-full bg-[#141416] border border-white/12 overflow-x-auto max-w-full"
               >
                 {(
                   [
@@ -781,10 +781,10 @@ export function PodcastPage({ config, onBackHome, onBookPodcast }: PodcastPagePr
               exit={{ opacity: 0, scale: 0.95, y: 14 }}
               transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl bg-[#0B0B0D] text-white rounded-3xl overflow-hidden border border-white/15 grid grid-cols-1 lg:grid-cols-12 shadow-2xl"
+              className="w-full max-w-4xl max-h-[92svh] overflow-y-auto bg-[#0B0B0D] text-white rounded-3xl border border-white/15 grid grid-cols-1 lg:grid-cols-12 shadow-2xl"
             >
               {/* Left: Full Uncropped Original Cover */}
-              <div className="lg:col-span-7 relative bg-black flex items-center justify-center min-h-[280px] max-h-[65vh] lg:max-h-[560px] overflow-hidden">
+              <div className="lg:col-span-7 relative bg-black flex items-center justify-center min-h-[220px] max-h-[42vh] lg:max-h-[560px] overflow-hidden">
                 <img
                   src={previewEpisode.coverUrl}
                   alt=""
@@ -794,7 +794,7 @@ export function PodcastPage({ config, onBackHome, onBookPodcast }: PodcastPagePr
                 <img
                   src={previewEpisode.coverUrl}
                   alt={previewEpisode.title}
-                  className="relative z-[1] max-h-[65vh] lg:max-h-[540px] w-full h-full object-contain"
+                  className="relative z-[1] max-h-[42vh] lg:max-h-[540px] w-full h-full object-contain"
                 />
                 <span className="absolute top-4 left-4 z-[2] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B0B0D]/90 border border-white/15 text-[11px] font-semibold text-white">
                   <FacebookIcon className="w-3 h-3" />
