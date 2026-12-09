@@ -649,6 +649,29 @@
   animation: ces-caret-blink 0.85s step-end infinite;
 }
 
+/* Expediente CES — Subtle Stamp Micro-Impact Shake */
+@keyframes ces-stamp-shake {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3px, 2px, 0);
+  }
+  40% {
+    transform: translate3d(3px, -2px, 0);
+  }
+  65% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ces-stamp-impact {
+  animation: ces-stamp-shake 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -681,7 +704,8 @@
   .ces-metal-sweep-run,
   .ces-metal-sheen-hover,
   .ces-cta-glow,
-  .ces-caret {
+  .ces-caret,
+  .ces-stamp-impact {
     animation: none !important;
   }
   *,

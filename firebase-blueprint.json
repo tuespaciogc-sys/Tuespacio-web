@@ -184,6 +184,61 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "displayName", "createdAt"]
+    },
+    "CesLead": {
+      "title": "CesLead",
+      "description": "Pre-consultation diagnostic lead submitted by healthcare specialists via /ces (strict PII isolation).",
+      "type": "object",
+      "properties": {
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hasNoSocials": { "type": "boolean" },
+        "socials": { "type": "object", "description": "Map of optional social links (facebook, instagram, tiktok, googleMaps, website), each max 240 chars" },
+        "postingFrequency": {
+          "type": "string",
+          "enum": ["No publico", "Ocasionalmente", "1 a 2 veces por semana", "3 o más por semana"]
+        },
+        "primaryGoal": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "paidAdsExperience": {
+          "type": "string",
+          "enum": ["Sí", "No", "Lo intenté sin buenos resultados"]
+        },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "whatsapp": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{10}$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "preferredSchedule": {
+          "type": "string",
+          "enum": ["Mañana", "Tarde", "Noche"]
+        },
+        "privacyAccepted": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["/ces"] },
+        "status": {
+          "type": "string",
+          "enum": ["nuevo", "contactado", "propuesta_enviada", "cerrado", "descartado"]
+        },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "specialty",
+        "city",
+        "hasNoSocials",
+        "socials",
+        "postingFrequency",
+        "primaryGoal",
+        "paidAdsExperience",
+        "contactName",
+        "whatsapp",
+        "email",
+        "preferredSchedule",
+        "privacyAccepted",
+        "source",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -206,6 +261,10 @@
     "/leads/{leadId}": {
       "schema": { "$ref": "#/entities/Lead" },
       "description": "Private prospective client leads submitted via contact form."
+    },
+    "/cesLeads/{cesLeadId}": {
+      "schema": { "$ref": "#/entities/CesLead" },
+      "description": "Private healthcare specialist pre-consultation leads submitted via /ces."
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminUser" },

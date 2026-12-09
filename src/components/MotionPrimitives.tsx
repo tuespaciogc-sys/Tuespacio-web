@@ -259,10 +259,10 @@ export function EditorialCursor() {
     };
 
     const loop = () => {
-      cx += (tx - cx) * 0.2;
-      cy += (ty - cy) * 0.2;
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+        dotRef.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
       }
       rafId = requestAnimationFrame(loop);
     };
@@ -286,17 +286,28 @@ export function EditorialCursor() {
     <div
       ref={dotRef}
       aria-hidden="true"
-      className={`fixed top-0 left-0 z-[100] pointer-events-none rounded-full bg-white mix-blend-difference flex items-center justify-center transition-[width,height,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
-        isExpanded ? 'w-[74px] h-[74px]' : 'w-3 h-3'
-      }`}
+      className="fixed top-0 left-0 z-[100] pointer-events-none will-change-transform"
     >
+      {/* Crisp non-blending pointer dot */}
       <span
-        className={`text-[11px] font-semibold tracking-wider uppercase text-[#0B0B0D] transition-opacity duration-200 ${
-          isExpanded ? 'opacity-100' : 'opacity-0'
+        className={`block -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-200 ${
+          isExpanded
+            ? 'w-2 h-2 bg-[#FF2438] ring-2 ring-[#FF2438]/30'
+            : 'w-2.5 h-2.5 bg-[#E11D2E] ring-1 ring-white/40'
+        }`}
+      />
+
+      {/* Offset floating label tag — never covers or distorts text under the cursor */}
+      <div
+        className={`absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0B0B0D]/92 border border-white/20 text-white shadow-[0_6px_18px_rgba(0,0,0,0.35)] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] whitespace-nowrap ${
+          isExpanded ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
         }`}
       >
-        {label}
-      </span>
+        <span className="w-1.5 h-1.5 rounded-full bg-[#FF2438]" />
+        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase leading-none">
+          {label}
+        </span>
+      </div>
     </div>
   );
 }

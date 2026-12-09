@@ -133,6 +133,55 @@ export interface TestimonialItem {
   updatedAt?: unknown;
 }
 
+export type CesLeadStatus =
+  | 'nuevo'
+  | 'contactado'
+  | 'propuesta_enviada'
+  | 'cerrado'
+  | 'descartado';
+
+export const CES_LEAD_STATUSES: { value: CesLeadStatus; label: string }[] = [
+  { value: 'nuevo', label: 'Nuevo' },
+  { value: 'contactado', label: 'Contactado' },
+  { value: 'propuesta_enviada', label: 'Propuesta enviada' },
+  { value: 'cerrado', label: 'Cerrado' },
+  { value: 'descartado', label: 'Descartado' },
+];
+
+export const CES_POSTING_FREQUENCIES = [
+  'No publico',
+  'Ocasionalmente',
+  '1 a 2 veces por semana',
+  '3 o más por semana',
+] as const;
+
+export const CES_PAID_ADS_OPTIONS = [
+  'Sí',
+  'No',
+  'Lo intenté sin buenos resultados',
+] as const;
+
+export const CES_PREFERRED_SCHEDULES = ['Mañana', 'Tarde', 'Noche'] as const;
+
+export const CES_LEAD_LIMITS = {
+  specialty: 100,
+  city: 80,
+  socialLink: 240,
+  primaryGoal: 180,
+  contactName: 100,
+  whatsapp: 10,
+  email: 120,
+  adminNotes: 1000,
+} as const;
+
+export interface CesSocialLinks {
+  facebook: string;
+  instagram: string;
+  tiktok: string;
+  googleMaps: string;
+  website: string;
+}
+
 export interface LeadItem {
   id: string;
   fullName: string;
@@ -145,6 +194,27 @@ export interface LeadItem {
   currentPresence: string;
   projectDetails: string;
   status: LeadStatus;
+  adminNotes: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface CesLeadItem {
+  id: string;
+  specialty: string;
+  city: string;
+  hasNoSocials: boolean;
+  socials: CesSocialLinks;
+  postingFrequency: (typeof CES_POSTING_FREQUENCIES)[number];
+  primaryGoal: string;
+  paidAdsExperience: (typeof CES_PAID_ADS_OPTIONS)[number];
+  contactName: string;
+  whatsapp: string;
+  email: string;
+  preferredSchedule: (typeof CES_PREFERRED_SCHEDULES)[number];
+  privacyAccepted: boolean;
+  source: '/ces';
+  status: CesLeadStatus;
   adminNotes: string;
   createdAt?: unknown;
   updatedAt?: unknown;

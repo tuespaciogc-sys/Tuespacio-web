@@ -172,6 +172,53 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCesSocials(socials) {
+      return socials is map
+        && socials.keys().hasAll(['facebook', 'instagram', 'tiktok', 'googleMaps', 'website'])
+        && socials.keys().hasOnly(['facebook', 'instagram', 'tiktok', 'googleMaps', 'website'])
+        && socials.facebook is string && socials.facebook.size() <= 240
+        && socials.instagram is string && socials.instagram.size() <= 240
+        && socials.tiktok is string && socials.tiktok.size() <= 240
+        && socials.googleMaps is string && socials.googleMaps.size() <= 240
+        && socials.website is string && socials.website.size() <= 240;
+    }
+
+    function isValidCesLead(data) {
+      return data.keys().hasAll([
+          'specialty', 'city', 'hasNoSocials', 'socials',
+          'postingFrequency', 'primaryGoal', 'paidAdsExperience',
+          'contactName', 'whatsapp', 'email', 'preferredSchedule',
+          'privacyAccepted', 'source', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'specialty', 'city', 'hasNoSocials', 'socials',
+          'postingFrequency', 'primaryGoal', 'paidAdsExperience',
+          'contactName', 'whatsapp', 'email', 'preferredSchedule',
+          'privacyAccepted', 'source', 'status', 'adminNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 100
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.hasNoSocials is bool
+        && isValidCesSocials(data.socials)
+        && data.postingFrequency is string
+        && data.postingFrequency in ['No publico', 'Ocasionalmente', '1 a 2 veces por semana', '3 o más por semana']
+        && data.primaryGoal is string && data.primaryGoal.size() >= 2 && data.primaryGoal.size() <= 180
+        && data.paidAdsExperience is string
+        && data.paidAdsExperience in ['Sí', 'No', 'Lo intenté sin buenos resultados']
+        && data.contactName is string && data.contactName.size() >= 2 && data.contactName.size() <= 100
+        && data.whatsapp is string && data.whatsapp.size() == 10 && data.whatsapp.matches('^[0-9]{10}$')
+        && data.email is string && (data.email.size() == 0 || isValidEmail(data.email))
+        && data.preferredSchedule is string && data.preferredSchedule in ['Mañana', 'Tarde', 'Noche']
+        && data.privacyAccepted is bool && data.privacyAccepted == true
+        && data.source is string && data.source == '/ces'
+        && data.status is string && data.status in ['nuevo', 'contactado', 'propuesta_enviada', 'cerrado', 'descartado']
+        && data.adminNotes is string && data.adminNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidAdminUser(data) {
       return data.keys().hasAll(['email', 'displayName', 'createdAt'])
         && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
@@ -292,6 +339,28 @@ service cloud.firestore {
           isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
         );
       allow delete: if isVerifiedUser() && isValidId(leadId) && isAdmin();
+    }
+
+    // CES Healthcare Specialist Leads (PII Isolated: Public Create Only, Admin Full Management)
+    match /cesLeads/{cesLeadId} {
+      allow get: if isVerifiedUser() && isValidId(cesLeadId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isValidId(cesLeadId)
+        && isValidCesLead(incoming())
+        && incoming().status == 'nuevo'
+        && incoming().adminNotes == ''
+        && incoming().source == '/ces'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(cesLeadId)
+        && isValidCesLead(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(cesLeadId) && isAdmin();
     }
 
     // Admin RBAC Registry

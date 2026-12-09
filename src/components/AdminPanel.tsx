@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Database,
+  ExternalLink,
   LogOut,
   MessageCircle,
   Pencil,
@@ -17,6 +18,7 @@ import {
   EDITORIAL_IMAGES,
 } from '../data/defaultContent';
 import {
+  deleteCesLeadItem,
   deleteLeadItem,
   deleteProjectItem,
   deleteServiceItem,
@@ -27,9 +29,15 @@ import {
   saveSiteConfig,
   saveTestimonialItem,
   seedInitialCatalogToCloud,
+  updateCesLeadStatusAndNotes,
   updateLeadStatusAndNotes,
 } from '../services/firestoreService';
 import {
+  CES_LEAD_LIMITS,
+  CES_LEAD_STATUSES,
+  CesLeadItem,
+  CesLeadStatus,
+  CesSocialLinks,
   EMAIL_REGEX,
   LEAD_STATUSES,
   LeadItem,
@@ -45,7 +53,62 @@ import {
   WHATSAPP_REGEX,
 } from '../types';
 
-type AdminTab = 'leads' | 'services' | 'projects' | 'testimonials' | 'settings';
+type AdminTab = 'cesLeads' | 'leads' | 'services' | 'projects' | 'testimonials' | 'settings';
+
+function formatFirestoreDate(value: unknown): string {
+  if (!value) return 'Recién registrado';
+  let date: Date | null = null;
+  if (typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    date = (value as { toDate: () => Date }).toDate();
+  } else if (value instanceof Date) {
+    date = value;
+  } else if (typeof value === 'string' || typeof value === 'number') {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) date = parsed;
+  }
+  if (!date) return 'Recién registrado';
+  return new Intl.DateTimeFormat('es-MX', {
+    timeZone: 'America/Mexico_City',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+}
+
+function buildSafeSocialHref(platform: keyof CesSocialLinks, rawValue: string): string | null {
+  const val = rawValue.trim();
+  if (!val) return null;
+  if (/^(javascript|data|vbscript):/i.test(val)) return null;
+  if (/^https?:\/\//i.test(val)) return val;
+
+  if (val.startsWith('@')) {
+    const handle = val.slice(1).replace(/\s+/g, '');
+    if (platform === 'instagram') return `https://instagram.com/${handle}`;
+    if (platform === 'tiktok') return `https://www.tiktok.com/@${handle}`;
+    if (platform === 'facebook') return `https://www.facebook.com/${handle}`;
+    return null;
+  }
+
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(val)) {
+    return `https://${val}`;
+  }
+
+  const cleanHandle = val.replace(/^\/+/, '').replace(/\s+/g, '');
+  if (platform === 'instagram') return `https://instagram.com/${cleanHandle}`;
+  if (platform === 'tiktok') return `https://www.tiktok.com/@${cleanHandle}`;
+  if (platform === 'facebook') return `https://www.facebook.com/${cleanHandle}`;
+  return null;
+}
+
+const CES_SOCIAL_LABELS: { key: keyof CesSocialLinks; label: string }[] = [
+  { key: 'facebook', label: 'Facebook' },
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'tiktok', label: 'TikTok' },
+  { key: 'googleMaps', label: 'Google Maps' },
+  { key: 'website', label: 'Sitio web' },
+];
 
 interface AdminPanelProps {
   onBackToSite: () => void;
@@ -64,7 +127,7 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
   const { user, authReady, isAdmin, checkingAdmin, authError, signInWithGoogle, signOutUser } =
     useAuth();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('leads');
+  const [activeTab, setActiveTab] = useState<AdminTab>('cesLeads');
   const [loading, setLoading] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -75,6 +138,7 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
   const [leads, setLeads] = useState<LeadItem[]>([]);
+  const [cesLeads, setCesLeads] = useState<CesLeadItem[]>([]);
 
   // Inline confirmation states (no window.confirm)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -83,6 +147,12 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
   const [leadStatusFilter, setLeadStatusFilter] = useState<'todos' | LeadStatus>('todos');
   const [leadEdits, setLeadEdits] = useState<
     Record<string, { status: LeadStatus; adminNotes: string }>
+  >({});
+
+  // CES Lead filter & per-lead editable draft
+  const [cesStatusFilter, setCesStatusFilter] = useState<'todos' | CesLeadStatus>('todos');
+  const [cesLeadEdits, setCesLeadEdits] = useState<
+    Record<string, { status: CesLeadStatus; adminNotes: string }>
   >({});
 
   // Service editor state
@@ -142,6 +212,7 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
       setProjects(data.projects);
       setTestimonials(data.testimonials);
       setLeads(data.leads);
+      setCesLeads(data.cesLeads);
       setHasCloudData(data.hasCloudData);
 
       const drafts: Record<string, { status: LeadStatus; adminNotes: string }> = {};
@@ -149,6 +220,12 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
         drafts[lead.id] = { status: lead.status, adminNotes: lead.adminNotes || '' };
       }
       setLeadEdits(drafts);
+
+      const cesDrafts: Record<string, { status: CesLeadStatus; adminNotes: string }> = {};
+      for (const item of data.cesLeads) {
+        cesDrafts[item.id] = { status: item.status, adminNotes: item.adminNotes || '' };
+      }
+      setCesLeadEdits(cesDrafts);
     } catch {
       showNotice('error', 'No se pudieron cargar los datos de Firebase. Revisa tus permisos.');
     } finally {
@@ -207,6 +284,44 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
       showNotice('success', 'Prospecto eliminado.');
     } catch {
       showNotice('error', 'No se pudo eliminar el prospecto.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  // --- CES Lead Actions ---
+  const handleSaveCesLead = async (cesLeadId: string) => {
+    const draft = cesLeadEdits[cesLeadId];
+    if (!draft) return;
+    setBusyAction(true);
+    setNotice(null);
+    try {
+      await updateCesLeadStatusAndNotes(cesLeadId, draft.status, draft.adminNotes);
+      setCesLeads((prev) =>
+        prev.map((l) =>
+          l.id === cesLeadId
+            ? { ...l, status: draft.status, adminNotes: draft.adminNotes }
+            : l
+        )
+      );
+      showNotice('success', 'Seguimiento de solicitud CES guardado.');
+    } catch {
+      showNotice('error', 'No se pudo actualizar la solicitud CES.');
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleDeleteCesLead = async (cesLeadId: string) => {
+    setBusyAction(true);
+    setNotice(null);
+    try {
+      await deleteCesLeadItem(cesLeadId);
+      setCesLeads((prev) => prev.filter((l) => l.id !== cesLeadId));
+      setConfirmDeleteId(null);
+      showNotice('success', 'Solicitud CES eliminada.');
+    } catch {
+      showNotice('error', 'No se pudo eliminar la solicitud CES.');
     } finally {
       setBusyAction(false);
     }
@@ -519,6 +634,11 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
 
   const filteredLeads =
     leadStatusFilter === 'todos' ? leads : leads.filter((l) => l.status === leadStatusFilter);
+  const filteredCesLeads =
+    cesStatusFilter === 'todos'
+      ? cesLeads
+      : cesLeads.filter((l) => l.status === cesStatusFilter);
+  const newCesLeadsCount = cesLeads.filter((l) => l.status === 'nuevo').length;
 
   return (
     <div className="min-h-screen bg-[#F6F6F5] text-[#111113]">
@@ -620,11 +740,16 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
           >
             {(
               [
-                { id: 'leads', label: `Prospectos (${leads.length})` },
-                { id: 'services', label: `Servicios (${services.length})` },
-                { id: 'projects', label: `Portafolio (${projects.length})` },
-                { id: 'testimonials', label: `Testimonios (${testimonials.length})` },
-                { id: 'settings', label: 'Configuración' },
+                {
+                  id: 'cesLeads',
+                  label: `Solicitudes CES (${cesLeads.length})`,
+                  badge: newCesLeadsCount,
+                },
+                { id: 'leads', label: `Prospectos (${leads.length})`, badge: 0 },
+                { id: 'services', label: `Servicios (${services.length})`, badge: 0 },
+                { id: 'projects', label: `Portafolio (${projects.length})`, badge: 0 },
+                { id: 'testimonials', label: `Testimonios (${testimonials.length})`, badge: 0 },
+                { id: 'settings', label: 'Configuración', badge: 0 },
               ] as const
             ).map((tab) => (
               <button
@@ -633,13 +758,18 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 font-sans ${
+                className={`min-h-[40px] px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 font-sans inline-flex items-center gap-2 ${
                   activeTab === tab.id
                     ? 'bg-white text-[#111113] shadow-xs'
                     : 'text-neutral-600 hover:text-[#111113]'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold text-white bg-[#E11D2E] rounded-full tabular-nums">
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -654,6 +784,274 @@ export function AdminPanel({ onBackToSite }: AdminPanelProps) {
             <span>Actualizar</span>
           </button>
         </div>
+
+        {/* =============================================================
+            TAB 0: SOLICITUDES CES (PRE-CONSULTA ESPECIALISTAS)
+        ============================================================= */}
+        {activeTab === 'cesLeads' && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h2 className="font-display text-xl font-semibold">Solicitudes CES</h2>
+                {newCesLeadsCount > 0 && (
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] px-2.5 py-1 bg-[#E11D2E]/10 text-[#C81424] font-semibold rounded">
+                    {newCesLeadsCount} {newCesLeadsCount === 1 ? 'nueva' : 'nuevas'}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 p-1 bg-[#F2F2F0] rounded-lg overflow-x-auto max-w-full">
+                <button
+                  type="button"
+                  onClick={() => setCesStatusFilter('todos')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
+                    cesStatusFilter === 'todos' ? 'bg-white text-[#111113]' : 'text-neutral-600'
+                  }`}
+                >
+                  Todos
+                </button>
+                {CES_LEAD_STATUSES.map((st) => (
+                  <button
+                    key={st.value}
+                    type="button"
+                    onClick={() => setCesStatusFilter(st.value)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
+                      cesStatusFilter === st.value ? 'bg-white text-[#111113]' : 'text-neutral-600'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loading ? (
+              <p className="text-sm text-neutral-500 py-8">Cargando solicitudes CES...</p>
+            ) : filteredCesLeads.length === 0 ? (
+              <div className="bg-white border border-neutral-200 rounded-xl p-10 text-center">
+                <p className="text-sm text-neutral-600">
+                  No hay solicitudes de Campaña CES en esta vista. Cuando un especialista complete
+                  el cuestionario de pre-consulta en /ces, aparecerá aquí automáticamente.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredCesLeads.map((item) => {
+                  const draft = cesLeadEdits[item.id] || {
+                    status: item.status,
+                    adminNotes: item.adminNotes || '',
+                  };
+                  const folio = `CES-${item.id.slice(0, 4).toUpperCase()}`;
+                  const digits = (item.whatsapp || '').replace(/\D/g, '');
+                  const waNumber = digits.length === 10 ? `52${digits}` : digits;
+                  const greeting = `Hola ${item.contactName}, te escribimos de Agencia Tuespacio en seguimiento a tu pre-consulta de Campaña CES (${folio}) para ${item.specialty}. Ya revisamos tu expediente y nos encantaría compartirte tu propuesta personalizada.`;
+                  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(greeting)}`;
+
+                  const socialEntries = CES_SOCIAL_LABELS.map((entry) => ({
+                    ...entry,
+                    raw: item.socials?.[entry.key] || '',
+                    href: buildSafeSocialHref(entry.key, item.socials?.[entry.key] || ''),
+                  })).filter((e) => e.raw.trim().length > 0);
+
+                  return (
+                    <article
+                      key={item.id}
+                      className="bg-white border border-neutral-200 rounded-xl p-6 space-y-5"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-neutral-100 pb-4">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+                            <span className="text-[#E11D2E] font-semibold">{folio}</span>
+                            <span>·</span>
+                            <span>{formatFirestoreDate(item.createdAt)}</span>
+                            {item.status === 'nuevo' && (
+                              <span className="px-2 py-0.5 bg-[#E11D2E] text-white text-[10px] font-bold rounded-sm">
+                                NUEVO
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="font-display text-lg font-semibold text-[#111113]">
+                            {item.contactName}
+                            <span className="font-normal text-neutral-500">
+                              {' '}
+                              · {item.specialty}
+                            </span>
+                          </h3>
+                          <p className="text-xs sm:text-sm text-neutral-600">
+                            {item.city}
+                            <span aria-hidden="true" className="mx-2 text-neutral-300">
+                              ·
+                            </span>
+                            <span className="font-sans tabular-nums">+52 {item.whatsapp}</span>
+                            {item.email && (
+                              <>
+                                <span aria-hidden="true" className="mx-2 text-neutral-300">
+                                  ·
+                                </span>
+                                <span>{item.email}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#E11D2E] hover:bg-[#9F1220] rounded-lg transition-colors whitespace-nowrap"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Escribir por WhatsApp</span>
+                          </a>
+
+                          {confirmDeleteId === `ces-${item.id}` ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={busyAction}
+                                onClick={() => void handleDeleteCesLead(item.id)}
+                                className="min-h-[40px] px-3 py-1.5 text-xs font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg"
+                              >
+                                Confirmar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="min-h-[40px] px-2.5 py-1.5 text-xs text-neutral-600"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(`ces-${item.id}`)}
+                              aria-label={`Eliminar solicitud CES de ${item.contactName}`}
+                              className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Diagnostic Answers Grid */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-xs text-neutral-500 mb-0.5">Frecuencia actual</p>
+                          <p className="text-[#111113] font-medium">{item.postingFrequency}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-neutral-500 mb-0.5">Objetivo principal</p>
+                          <p className="text-[#111113] font-medium">{item.primaryGoal}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-neutral-500 mb-0.5">Publicidad / Pauta</p>
+                          <p className="text-[#111113] font-medium">{item.paidAdsExperience}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-neutral-500 mb-0.5">Horario preferido</p>
+                          <p className="text-[#111113] font-medium">{item.preferredSchedule}</p>
+                        </div>
+                      </div>
+
+                      {/* Clickable Social Profiles */}
+                      <div className="bg-[#F6F6F5] border border-neutral-200/80 rounded-lg p-4 space-y-2">
+                        <p className="text-xs text-neutral-500">Redes y presencia digital</p>
+                        {item.hasNoSocials || socialEntries.length === 0 ? (
+                          <p className="text-sm text-neutral-700">Aún no cuenta con redes.</p>
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            {socialEntries.map((entry) =>
+                              entry.href ? (
+                                <a
+                                  key={`${item.id}-${entry.key}`}
+                                  href={entry.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-neutral-300 hover:border-[#E11D2E] hover:text-[#E11D2E] rounded-md text-xs font-medium text-[#111113] transition-colors"
+                                >
+                                  <span className="font-semibold">{entry.label}:</span>
+                                  <span className="max-w-[200px] truncate">{entry.raw}</span>
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                </a>
+                              ) : (
+                                <span
+                                  key={`${item.id}-${entry.key}`}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-neutral-200 rounded-md text-xs text-neutral-700"
+                                >
+                                  <span className="font-semibold">{entry.label}:</span>
+                                  <span>{entry.raw}</span>
+                                </span>
+                              )
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Status Selector + Notes + Save */}
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
+                        <div className="sm:col-span-3">
+                          <label className="block text-xs font-medium text-neutral-600 mb-1">
+                            Estado
+                          </label>
+                          <select
+                            value={draft.status}
+                            onChange={(e) =>
+                              setCesLeadEdits((prev) => ({
+                                ...prev,
+                                [item.id]: {
+                                  ...draft,
+                                  status: e.target.value as CesLeadStatus,
+                                },
+                              }))
+                            }
+                            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white border border-neutral-300 rounded-lg"
+                          >
+                            {CES_LEAD_STATUSES.map((st) => (
+                              <option key={st.value} value={st.value}>
+                                {st.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="sm:col-span-6">
+                          <label className="block text-xs font-medium text-neutral-600 mb-1">
+                            Notas internas del expediente
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={CES_LEAD_LIMITS.adminNotes}
+                            value={draft.adminNotes}
+                            onChange={(e) =>
+                              setCesLeadEdits((prev) => ({
+                                ...prev,
+                                [item.id]: { ...draft, adminNotes: e.target.value },
+                              }))
+                            }
+                            placeholder="Ej. Auditoría de IG lista, propuesta enviada por WhatsApp"
+                            className="w-full min-h-[42px] px-3 py-2 text-sm bg-white border border-neutral-300 rounded-lg"
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <button
+                            type="button"
+                            disabled={busyAction}
+                            onClick={() => void handleSaveCesLead(item.id)}
+                            className="w-full min-h-[42px] px-4 py-2 text-sm font-medium text-white bg-[#111113] hover:bg-neutral-800 disabled:opacity-60 rounded-lg transition-colors"
+                          >
+                            Guardar cambios
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* =============================================================
             TAB 1: LEADS / PROSPECTOS

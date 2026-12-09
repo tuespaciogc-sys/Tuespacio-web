@@ -22,6 +22,13 @@ import {
   DEFAULT_TESTIMONIALS,
 } from '../data/defaultContent';
 import {
+  CES_LEAD_LIMITS,
+  CES_PAID_ADS_OPTIONS,
+  CES_POSTING_FREQUENCIES,
+  CES_PREFERRED_SCHEDULES,
+  CesLeadItem,
+  CesLeadStatus,
+  CesSocialLinks,
   LeadItem,
   LeadStatus,
   ProjectItem,
@@ -182,6 +189,70 @@ export async function createPublicLead(input: CreateLeadInput): Promise<string> 
   }
 }
 
+export interface CreateCesLeadInput {
+  specialty: string;
+  city: string;
+  hasNoSocials: boolean;
+  socials: CesSocialLinks;
+  postingFrequency: (typeof CES_POSTING_FREQUENCIES)[number];
+  primaryGoal: string;
+  paidAdsExperience: (typeof CES_PAID_ADS_OPTIONS)[number];
+  contactName: string;
+  whatsapp: string;
+  email: string;
+  preferredSchedule: (typeof CES_PREFERRED_SCHEDULES)[number];
+  privacyAccepted: boolean;
+}
+
+export async function createPublicCesLead(input: CreateCesLeadInput): Promise<string> {
+  const path = 'cesLeads';
+  const cleanWhatsapp = input.whatsapp.replace(/\D/g, '').slice(0, CES_LEAD_LIMITS.whatsapp);
+  const cleanEmail = clampString(input.email, CES_LEAD_LIMITS.email).toLowerCase();
+
+  const payload = {
+    specialty: clampString(input.specialty, CES_LEAD_LIMITS.specialty),
+    city: clampString(input.city, CES_LEAD_LIMITS.city),
+    hasNoSocials: Boolean(input.hasNoSocials),
+    socials: {
+      facebook: input.hasNoSocials
+        ? ''
+        : clampString(input.socials.facebook || '', CES_LEAD_LIMITS.socialLink),
+      instagram: input.hasNoSocials
+        ? ''
+        : clampString(input.socials.instagram || '', CES_LEAD_LIMITS.socialLink),
+      tiktok: input.hasNoSocials
+        ? ''
+        : clampString(input.socials.tiktok || '', CES_LEAD_LIMITS.socialLink),
+      googleMaps: input.hasNoSocials
+        ? ''
+        : clampString(input.socials.googleMaps || '', CES_LEAD_LIMITS.socialLink),
+      website: input.hasNoSocials
+        ? ''
+        : clampString(input.socials.website || '', CES_LEAD_LIMITS.socialLink),
+    },
+    postingFrequency: input.postingFrequency,
+    primaryGoal: clampString(input.primaryGoal, CES_LEAD_LIMITS.primaryGoal),
+    paidAdsExperience: input.paidAdsExperience,
+    contactName: clampString(input.contactName, CES_LEAD_LIMITS.contactName),
+    whatsapp: cleanWhatsapp,
+    email: cleanEmail,
+    preferredSchedule: input.preferredSchedule,
+    privacyAccepted: true,
+    source: '/ces' as const,
+    status: 'nuevo' as CesLeadStatus,
+    adminNotes: '',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    const docRef = await addDoc(collection(db, path), payload);
+    return docRef.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Admin Reads (Authenticated & Verified Admins Only)
 // ---------------------------------------------------------------------------
@@ -191,16 +262,18 @@ export async function fetchAdminDashboardData(): Promise<{
   projects: ProjectItem[];
   testimonials: TestimonialItem[];
   leads: LeadItem[];
+  cesLeads: CesLeadItem[];
   hasCloudData: boolean;
 }> {
   try {
-    const [configSnap, servicesSnap, projectsSnap, testimonialsSnap, leadsSnap] =
+    const [configSnap, servicesSnap, projectsSnap, testimonialsSnap, leadsSnap, cesLeadsSnap] =
       await Promise.all([
         getDoc(doc(db, 'siteConfig', 'main')),
         getDocs(query(collection(db, 'services'), limit(50))),
         getDocs(query(collection(db, 'projects'), limit(50))),
         getDocs(query(collection(db, 'testimonials'), limit(50))),
         getDocs(query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(50))),
+        getDocs(query(collection(db, 'cesLeads'), orderBy('createdAt', 'desc'), limit(100))),
       ]);
 
     const siteConfig = configSnap.exists()
@@ -227,12 +300,18 @@ export async function fetchAdminDashboardData(): Promise<{
       ...(d.data() as Omit<LeadItem, 'id'>),
     }));
 
+    const cesLeads = cesLeadsSnap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<CesLeadItem, 'id'>),
+    }));
+
     return {
       siteConfig,
       services,
       projects,
       testimonials,
       leads,
+      cesLeads,
       hasCloudData:
         configSnap.exists() ||
         !servicesSnap.empty ||
@@ -458,5 +537,30 @@ export async function deleteLeadItem(id: string): Promise<void> {
     await deleteDoc(doc(db, 'leads', id));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `leads/${id}`);
+  }
+}
+
+export async function updateCesLeadStatusAndNotes(
+  id: string,
+  status: CesLeadStatus,
+  adminNotes: string
+): Promise<void> {
+  const path = `cesLeads/${id}`;
+  try {
+    await updateDoc(doc(db, 'cesLeads', id), {
+      status,
+      adminNotes: clampString(adminNotes, CES_LEAD_LIMITS.adminNotes),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteCesLeadItem(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'cesLeads', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `cesLeads/${id}`);
   }
 }
