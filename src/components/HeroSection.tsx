@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, RefreshCw } from 'lucide-react';
 import {
   CLIENT_LOGOS_ROW_1,
   CLIENT_LOGOS_ROW_2,
@@ -10,6 +10,7 @@ import {
 } from '../data/defaultContent';
 import { SiteConfig } from '../types';
 import { DiagonalArrowIcon, FacebookIcon, TikTokIcon } from './BrandIcons';
+import { useCesUpdatedDate } from './CESPage';
 import { CountUpMetric } from './MotionPrimitives';
 import { ActiveRoute } from './Navbar';
 
@@ -75,6 +76,7 @@ const DIRECT_ROUTES: {
 
 export function HeroSection({ config, onNavigate }: HeroSectionProps) {
   const prefersReduced = useReducedMotion();
+  const cesUpdatedDate = useCesUpdatedDate();
   const rootRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const vpRef = useRef<HTMLDivElement | null>(null);
@@ -825,14 +827,28 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                   <p className="sm:hidden mt-2 text-xs text-neutral-600 leading-relaxed pr-2">
                     {item.subtitle}
                   </p>
-                  <span className="sm:hidden inline-block mt-2 text-[11px] font-semibold tracking-wider uppercase text-neutral-400">
+                  {item.route === '/ces' && (
+                    <span className="sm:hidden mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-neutral-400 tabular-nums">
+                      <RefreshCw className="w-3 h-3 text-[#E11D2E] shrink-0" strokeWidth={2} />
+                      <span>Actualizado al {cesUpdatedDate} · 00:00 h</span>
+                    </span>
+                  )}
+                  <span className="sm:hidden block mt-2 text-[11px] font-semibold tracking-wider uppercase text-neutral-400">
                     {item.route}
                   </span>
                 </div>
 
-                <p className="hidden sm:block sm:col-span-5 text-sm text-neutral-600 leading-relaxed pr-4">
-                  {item.subtitle}
-                </p>
+                <div className="hidden sm:block sm:col-span-5 pr-4">
+                  <p className="text-sm text-neutral-600 leading-relaxed">
+                    {item.subtitle}
+                  </p>
+                  {item.route === '/ces' && (
+                    <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-neutral-400 tabular-nums">
+                      <RefreshCw className="w-3 h-3 text-[#E11D2E] shrink-0" strokeWidth={2} />
+                      <span>Actualizado al {cesUpdatedDate} · 00:00 h</span>
+                    </span>
+                  )}
+                </div>
 
                 <div className="col-span-2 flex items-center justify-end gap-3">
                   <span className="hidden md:inline text-xs font-medium tracking-wider uppercase text-neutral-400 group-hover:text-[#0B0B0D] transition-colors whitespace-nowrap">

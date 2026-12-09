@@ -14,6 +14,7 @@ import {
   FileCheck2,
   Mic,
   Play,
+  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 import { DiagonalArrowIcon, FacebookIcon, TikTokIcon, WhatsAppIcon } from './BrandIcons';
@@ -33,10 +34,87 @@ const CES_WHATSAPP_URL =
     'Hola, quiero información de la Campaña CES para especialistas de la salud'
   );
 
+// Constantes editables de la Campaña CES (cupos y fechas límite en hora de Ciudad de México)
 const TOTAL_SLOTS = 12;
 const OCCUPIED_SLOTS = 5;
 const REMAINING_SLOTS = TOTAL_SLOTS - OCCUPIED_SLOTS;
-const PROGRESS_PERCENT = 42;
+const PROGRESS_PERCENT = Math.round((OCCUPIED_SLOTS / TOTAL_SLOTS) * 100);
+const CES_TIMEZONE = 'America/Mexico_City';
+const CES_MIN_DATE = { year: 2026, month: 12, day: 9 } as const;
+const CES_MAX_DATE = { year: 2026, month: 12, day: 21 } as const;
+
+function getMexicoDateParts(now: Date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: CES_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+
+  return {
+    year: read('year'),
+    month: read('month'),
+    day: read('day'),
+    hour: read('hour') % 24,
+    minute: read('minute'),
+    second: read('second'),
+  };
+}
+
+export function getCesUpdatedDate(now: Date = new Date()): string {
+  const { year, month, day } = getMexicoDateParts(now);
+  const currentKey = year * 10000 + month * 100 + day;
+  const minKey = CES_MIN_DATE.year * 10000 + CES_MIN_DATE.month * 100 + CES_MIN_DATE.day;
+  const maxKey = CES_MAX_DATE.year * 10000 + CES_MAX_DATE.month * 100 + CES_MAX_DATE.day;
+
+  const target =
+    currentKey < minKey
+      ? CES_MIN_DATE
+      : currentKey > maxKey
+        ? CES_MAX_DATE
+        : { year, month, day };
+
+  const anchor = new Date(Date.UTC(target.year, target.month - 1, target.day, 12, 0, 0));
+  return new Intl.DateTimeFormat('es-MX', {
+    timeZone: CES_TIMEZONE,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(anchor);
+}
+
+function getMsUntilNextMexicoMidnight(now: Date = new Date()): number {
+  const { hour, minute, second } = getMexicoDateParts(now);
+  const elapsedMs = (hour * 3600 + minute * 60 + second) * 1000 + now.getMilliseconds();
+  return Math.max(1000, 86_400_000 - elapsedMs + 250);
+}
+
+export function useCesUpdatedDate(): string {
+  const [dateLabel, setDateLabel] = useState<string>(() => getCesUpdatedDate());
+
+  useEffect(() => {
+    let timerId = 0;
+
+    const scheduleNext = () => {
+      timerId = window.setTimeout(() => {
+        setDateLabel(getCesUpdatedDate());
+        scheduleNext();
+      }, getMsUntilNextMexicoMidnight());
+    };
+
+    scheduleNext();
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  return dateLabel;
+}
 
 type WordStyleVariant =
   | 'serif-italic'
@@ -1103,6 +1181,7 @@ function ReelsPhoneFan({ active, isDesktop }: { active: boolean; isDesktop: bool
 export function CESPage({ onBackHome }: CESPageProps) {
   const prefersReduced = useReducedMotion();
   const isDesktop = useDesktopInteractive();
+  const updatedDate = useCesUpdatedDate();
 
   const rootRef = useRef<HTMLElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
@@ -1753,6 +1832,37 @@ export function CESPage({ onBackHome }: CESPageProps) {
                   <p className="text-sm font-medium text-neutral-200 tabular-nums">
                     {OCCUPIED_SLOTS} de {TOTAL_SLOTS} cupos ocupados · quedan {REMAINING_SLOTS}
                   </p>
+
+                  {/* Sello discreto de verificación con fecha automática de Ciudad de México */}
+                  <motion.div
+                    initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 5 }}
+                    animate={
+                      urgencySeen
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: prefersReduced ? 1 : 0, y: prefersReduced ? 0 : 5 }
+                    }
+                    transition={{
+                      duration: prefersReduced ? 0.01 : 0.65,
+                      delay: prefersReduced ? 0 : 1.08,
+                      ease: CES_EASE,
+                    }}
+                    className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-neutral-400 tabular-nums"
+                  >
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ rotate: 0 }}
+                      animate={urgencySeen && !prefersReduced ? { rotate: 360 } : { rotate: 0 }}
+                      transition={{
+                        duration: prefersReduced ? 0.01 : 0.85,
+                        delay: prefersReduced ? 0 : 1.15,
+                        ease: CES_EASE,
+                      }}
+                      className="inline-flex items-center justify-center text-[#FF2438] shrink-0"
+                    >
+                      <RefreshCw className="w-3 h-3" strokeWidth={2} />
+                    </motion.span>
+                    <span>Actualizado al {updatedDate} · 00:00 h</span>
+                  </motion.div>
                 </div>
               </div>
 
