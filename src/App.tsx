@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { AdminPanel } from './components/AdminPanel';
+import { CESPage } from './components/CESPage';
 import { ContactFormSection } from './components/ContactFormSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -20,6 +21,48 @@ import {
 import { fetchPublicContent } from './services/firestoreService';
 import { ProjectItem, ServiceCategory, ServiceItem, SiteConfig } from './types';
 
+const ROUTE_META: Record<ActiveRoute, { title: string; description: string }> = {
+  '/': {
+    title: 'Tuespacio — Productora Audiovisual & Agencia de Marketing',
+    description:
+      'Somos tuespacio. Podcast, productora de medios audiovisuales y agencia de marketing en Villahermosa, Tabasco. Paquetes, portafolio, Top 3 y contacto.',
+  },
+  '/podcast': {
+    title: 'Podcast — Tuespacio',
+    description:
+      'Conversaciones sin filtro desde julio de 2020: más de 100 episodios, nuestra evolución y los momentos más virales de Tuespacio en Tabasco.',
+  },
+  '/paquetes': {
+    title: 'Paquetes & Esenciales — Tuespacio',
+    description:
+      'Planes claros para escalar tu marca con gestión mensual, pauta digital, fotografía profesional y producción audiovisual a tu medida.',
+  },
+  '/portafolio': {
+    title: 'Portafolio — Tuespacio',
+    description:
+      'Fotografía editorial, diseño gráfico y producción audiovisual creada por Tuespacio para marcas en Tabasco.',
+  },
+  '/top-3': {
+    title: 'Top 3 · El Reality — Tuespacio',
+    description:
+      'Top 3 · El Reality producido por Tuespacio. Capítulos, resultados y momentos destacados.',
+  },
+  '/ces': {
+    title: 'Campaña CES — Especialistas de la Salud | Tuespacio',
+    description:
+      'Campaña CES · Temporada enero–marzo 2027. Estrategia digital para médicos y especialistas de la salud en Tabasco creada por el podcast más visto del estado.',
+  },
+  '/contacto': {
+    title: 'Contacto — Tuespacio',
+    description:
+      'Cotiza tu proyecto de marketing, producción audiovisual o podcast con Agencia Tuespacio en Villahermosa, Tabasco.',
+  },
+  '/admin': {
+    title: 'Panel Admin — Tuespacio',
+    description: 'Panel administrativo de Agencia Tuespacio.',
+  },
+};
+
 function resolveRouteFromLocation(): ActiveRoute {
   const rawPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const hash = window.location.hash.toLowerCase();
@@ -28,7 +71,15 @@ function resolveRouteFromLocation(): ActiveRoute {
   if (rawPath === '/podcast' || hash === '#podcast') return '/podcast';
   if (rawPath === '/paquetes' || hash === '#paquetes') return '/paquetes';
   if (rawPath === '/portafolio' || hash === '#portafolio') return '/portafolio';
-  if (rawPath === '/top-3' || hash === '#top-3') return '/top-3';
+  if (
+    rawPath === '/top-3' ||
+    rawPath === '/top3' ||
+    hash === '#top-3' ||
+    hash === '#top3'
+  ) {
+    return '/top-3';
+  }
+  if (rawPath === '/ces' || hash === '#ces') return '/ces';
   if (rawPath === '/contacto' || hash === '#contacto') return '/contacto';
   return '/';
 }
@@ -50,6 +101,25 @@ function AgencyApp() {
   useEffect(() => {
     void loadPublicSite();
   }, [loadPublicSite]);
+
+  useEffect(() => {
+    const meta = ROUTE_META[route] || ROUTE_META['/'];
+    document.title = meta.title;
+
+    const updateMetaTag = (selector: string, attr: 'name' | 'property', key: string, content: string) => {
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    };
+
+    updateMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    updateMetaTag('meta[property="og:title"]', 'property', 'og:title', meta.title);
+    updateMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
+  }, [route]);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -202,6 +272,18 @@ function AgencyApp() {
                 onBackHome={() => navigateTo('/')}
                 onApplyTop3={handleApplyTop3}
               />
+            </motion.div>
+          )}
+
+          {route === '/ces' && (
+            <motion.div
+              key="route-ces"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <CESPage onBackHome={() => navigateTo('/')} />
             </motion.div>
           )}
 

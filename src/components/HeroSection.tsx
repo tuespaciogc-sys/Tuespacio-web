@@ -26,7 +26,7 @@ const ROTATING_PHRASES = [
   'somos tuasesoría',
 ] as const;
 
-// Strictly 3 curated direct routes (Contacto y Top 3 permanecen en el menú superior y pie de página)
+// 4 curated direct routes (Podcast, Paquetes, Portafolio y Campaña CES)
 const DIRECT_ROUTES: {
   num: string;
   route: ActiveRoute;
@@ -61,6 +61,15 @@ const DIRECT_ROUTES: {
     subtitle:
       'Selección real de fotografía editorial, diseño gráfico y producción audiovisual creada para marcas que destacan.',
     cursor: 'Abrir',
+  },
+  {
+    num: '04',
+    route: '/ces',
+    title: 'Campaña CES',
+    accentWord: '— Especialistas de la salud',
+    subtitle:
+      'Estrategia digital para médicos y especialistas. Cupo limitado: 5 de 12 lugares ocupados.',
+    cursor: 'CES',
   },
 ];
 
@@ -807,7 +816,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                 </span>
 
                 <div className="col-span-8 sm:col-span-4">
-                  <span className="font-display text-xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0B0B0D] block leading-tight sm:leading-none">
+                  <span className="font-display text-xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.03em] text-[#0B0B0D] block leading-[1.12]">
                     {item.title}{' '}
                     <span className="font-editorial font-normal text-neutral-500 group-hover:text-[#E11D2E] transition-colors">
                       {item.accentWord}
@@ -816,6 +825,9 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                   <p className="sm:hidden mt-2 text-xs text-neutral-600 leading-relaxed pr-2">
                     {item.subtitle}
                   </p>
+                  <span className="sm:hidden inline-block mt-2 text-[11px] font-semibold tracking-wider uppercase text-neutral-400">
+                    {item.route}
+                  </span>
                 </div>
 
                 <p className="hidden sm:block sm:col-span-5 text-sm text-neutral-600 leading-relaxed pr-4">
@@ -823,7 +835,7 @@ export function HeroSection({ config, onNavigate }: HeroSectionProps) {
                 </p>
 
                 <div className="col-span-2 flex items-center justify-end gap-3">
-                  <span className="hidden lg:inline text-xs font-medium tracking-wider uppercase text-neutral-400 group-hover:text-[#0B0B0D] transition-colors">
+                  <span className="hidden md:inline text-xs font-medium tracking-wider uppercase text-neutral-400 group-hover:text-[#0B0B0D] transition-colors whitespace-nowrap">
                     {item.route}
                   </span>
                   <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-black/15 group-hover:border-[#0B0B0D] group-hover:bg-[#0B0B0D] text-[#0B0B0D] group-hover:text-white inline-flex items-center justify-center transition-all duration-300 shrink-0">

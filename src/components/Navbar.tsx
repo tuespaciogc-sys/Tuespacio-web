@@ -10,6 +10,7 @@ export type ActiveRoute =
   | '/paquetes'
   | '/portafolio'
   | '/top-3'
+  | '/ces'
   | '/contacto'
   | '/admin';
 
@@ -24,6 +25,7 @@ const NAV_ITEMS: { route: ActiveRoute; label: string }[] = [
   { route: '/paquetes', label: 'Paquetes' },
   { route: '/portafolio', label: 'Portafolio' },
   { route: '/top-3', label: 'Top 3' },
+  { route: '/ces', label: 'CES' },
   { route: '/contacto', label: 'Contacto' },
 ];
 
@@ -163,7 +165,7 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
         {/* Zone 2: Dedicated Slash-Route Navigation Links */}
         <nav
           aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-9 text-[13px] font-medium tracking-[0.01em] text-neutral-300"
+          className="hidden md:flex items-center gap-6 lg:gap-8 text-[13px] font-medium tracking-[0.01em] text-neutral-300"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeRoute === item.route;

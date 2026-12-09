@@ -77,6 +77,7 @@ export function Footer({ config, onNavigate }: FooterProps) {
                   { route: '/paquetes', label: 'Paquetes' },
                   { route: '/portafolio', label: 'Portafolio' },
                   { route: '/top-3', label: 'Top 3' },
+                  { route: '/ces', label: 'Campaña CES' },
                   { route: '/contacto', label: 'Contacto' },
                 ] as const
               ).map((item) => (
