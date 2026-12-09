@@ -4,10 +4,9 @@ import { X } from 'lucide-react';
 import {
   CES_OCCUPIED,
   CES_TOTAL,
+  CesPodcastExample,
   MOTION_EASE,
   MOTION_SPRING,
-  PodcastEpisodeExample,
-  SEASON_MILESTONES,
   useInViewport,
 } from './cesData';
 
@@ -182,61 +181,39 @@ export function HeroSlotsCard({ updatedDate }: { updatedDate: string }) {
 }
 
 /* ============================================================================
-   5a) ILUSTRACIÓN PODCAST: Micrófono de estudio + ondas que laten + 'AL AIRE'
+   5a) DETALLE COMPACTO DE PODCAST: Micrófono fino + 'AL AIRE' + '+170 episodios'
    ============================================================================ */
-const WAVE_BARS_LEFT = [
-  { x: 34, h: 16, dur: '1.35s', delay: '0s' },
-  { x: 46, h: 28, dur: '1.15s', delay: '0.18s' },
-  { x: 58, h: 42, dur: '1.45s', delay: '0.32s' },
-  { x: 70, h: 24, dur: '1.2s', delay: '0.1s' },
+const MINI_WAVE_BARS = [
+  { x: 4, h: 8, dur: '1.25s', delay: '0s' },
+  { x: 9, h: 14, dur: '1.05s', delay: '0.16s' },
+  { x: 31, h: 14, dur: '1.15s', delay: '0.24s' },
+  { x: 36, h: 8, dur: '1.3s', delay: '0.08s' },
 ];
 
-const WAVE_BARS_RIGHT = [
-  { x: 170, h: 24, dur: '1.2s', delay: '0.15s' },
-  { x: 182, h: 42, dur: '1.45s', delay: '0.36s' },
-  { x: 194, h: 28, dur: '1.15s', delay: '0.22s' },
-  { x: 206, h: 16, dur: '1.35s', delay: '0.05s' },
-];
-
-export function PodcastStudioIllustration({ active }: { active: boolean }) {
-  const reduced = useReducedMotion();
-
+export function PodcastStudioBadge({ active }: { active: boolean }) {
   return (
     <div
-      className={`relative w-full h-[210px] bg-[#FAFAFA] border border-[#EAEAEA] rounded-lg px-5 py-4 flex flex-col items-center justify-between select-none ${
+      className={`inline-flex flex-wrap items-center gap-3 sm:gap-4 px-3.5 py-2 rounded-full bg-white/95 border border-[#EAEAEA] select-none ${
         !active ? 'ces-paused' : ''
       }`}
-      aria-label="Ilustración de micrófono de estudio con ondas de audio e indicador AL AIRE"
     >
-      {/* Indicador AL AIRE */}
-      <div className="w-full flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[#111111]">
-          <span className="w-2 h-2 rounded-full bg-[#E11D2E] ces-rec-blink" />
-          <span>AL AIRE</span>
-        </span>
-        <span className="text-xs font-semibold text-[#111111] tabular-nums">
-          +170 episodios
-        </span>
-      </div>
-
-      {/* Micrófono de estudio SVG + ondas laterales */}
+      {/* Micrófono compacto de línea fina + mini ondas */}
       <svg
-        viewBox="0 0 240 132"
-        className="w-full max-w-[240px] h-[136px] overflow-visible"
+        viewBox="0 0 40 32"
+        className="w-8 h-6 shrink-0 overflow-visible"
         fill="none"
         aria-hidden="true"
       >
-        {/* Ondas izquierda */}
-        {WAVE_BARS_LEFT.map((bar, i) => (
+        {MINI_WAVE_BARS.map((bar, i) => (
           <rect
-            key={`wl-${i}`}
+            key={`mw-${i}`}
             x={bar.x}
-            y={56 - bar.h / 2}
-            width="3"
+            y={14 - bar.h / 2}
+            width="2"
             height={bar.h}
-            rx="1.5"
-            fill={i === 2 ? '#E11D2E' : '#111111'}
-            fillOpacity={i === 2 ? 0.9 : 0.28}
+            rx="1"
+            fill={i === 1 || i === 2 ? '#E11D2E' : '#111111'}
+            fillOpacity={i === 1 || i === 2 ? 0.85 : 0.35}
             className="ces-wave-bar"
             style={
               {
@@ -246,68 +223,40 @@ export function PodcastStudioIllustration({ active }: { active: boolean }) {
             }
           />
         ))}
-
-        {/* Ondas derecha */}
-        {WAVE_BARS_RIGHT.map((bar, i) => (
-          <rect
-            key={`wr-${i}`}
-            x={bar.x}
-            y={56 - bar.h / 2}
-            width="3"
-            height={bar.h}
-            rx="1.5"
-            fill={i === 1 ? '#E11D2E' : '#111111'}
-            fillOpacity={i === 1 ? 0.9 : 0.28}
-            className="ces-wave-bar"
-            style={
-              {
-                '--ces-wave-dur': bar.dur,
-                '--ces-wave-delay': bar.delay,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-
-        {/* Cápsula del micrófono */}
-        <motion.rect
-          x="102"
-          y="18"
-          width="36"
-          height="64"
-          rx="18"
+        {/* Cápsula */}
+        <rect
+          x="15.5"
+          y="3.5"
+          width="9"
+          height="15"
+          rx="4.5"
           fill="#FFFFFF"
           stroke="#111111"
-          strokeWidth="1.5"
-          initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: MOTION_EASE }}
+          strokeWidth="1.4"
         />
-
-        {/* Rejilla de condensador */}
-        <line x1="110" y1="34" x2="130" y2="34" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.4" />
-        <line x1="108" y1="43" x2="132" y2="43" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.4" />
-        <line x1="108" y1="52" x2="132" y2="52" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="110" y1="61" x2="130" y2="61" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.4" />
-
-        {/* Arco de suspensión / soporte */}
-        <motion.path
-          d="M90 54 C90 78 103 94 120 94 C137 94 150 78 150 54"
+        <line x1="17.8" y1="8.5" x2="22.2" y2="8.5" stroke="#111111" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.45" />
+        <line x1="17.5" y1="11.5" x2="22.5" y2="11.5" stroke="#E11D2E" strokeWidth="1.3" strokeLinecap="round" />
+        {/* Arco + pedestal */}
+        <path
+          d="M12.5 13 C12.5 19.2 15.8 22.8 20 22.8 C24.2 22.8 27.5 19.2 27.5 13"
           stroke="#111111"
-          strokeWidth="1.5"
+          strokeWidth="1.4"
           strokeLinecap="round"
-          initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, delay: 0.15, ease: MOTION_EASE }}
         />
-        <line x1="90" y1="54" x2="102" y2="54" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="138" y1="54" x2="150" y2="54" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" />
-
-        {/* Pedestal */}
-        <line x1="120" y1="94" x2="120" y2="118" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="94" y1="118" x2="146" y2="118" stroke="#111111" strokeWidth="1.5" strokeLinecap="round" />
+        <line x1="20" y1="22.8" x2="20" y2="28" stroke="#111111" strokeWidth="1.4" strokeLinecap="round" />
+        <line x1="15.5" y1="28" x2="24.5" y2="28" stroke="#111111" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
+
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#111111]">
+        <span className="w-2 h-2 rounded-full bg-[#E11D2E] ces-rec-blink" />
+        <span>AL AIRE</span>
+      </span>
+
+      <span aria-hidden="true" className="w-px h-3.5 bg-[#EAEAEA]" />
+
+      <span className="text-[13px] font-semibold text-[#111111] tabular-nums">
+        +170 episodios
+      </span>
     </div>
   );
 }
@@ -319,7 +268,7 @@ export function FacebookVideoModal({
   episode,
   onClose,
 }: {
-  episode: PodcastEpisodeExample | null;
+  episode: CesPodcastExample | null;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -410,13 +359,13 @@ export function FacebookVideoModal({
 }
 
 /* ============================================================================
-   5b) REELS: Tarjeta de reel que se duplica de 'Tu página' -> curva punteada -> 'Tuespacio'
-   + contadores '148 mil en TikTok' y '132 mil en Facebook' + corazones de línea fina
+   5b) REELS: Escena más grande y pulida Tu página -> Tuespacio
+   + cifras grandes '148 mil' (TikTok) y '132 mil' (Facebook) con 'mil' en serif itálica roja
    ============================================================================ */
 const FLOATING_HEARTS = [
-  { id: 1, x: -16, delay: 0, scale: 0.9 },
-  { id: 2, x: 4, delay: 0.16, scale: 1.05 },
-  { id: 3, x: 20, delay: 0.32, scale: 0.85 },
+  { id: 1, x: -22, delay: 0, scale: 0.92 },
+  { id: 2, x: 2, delay: 0.14, scale: 1.12 },
+  { id: 3, x: 24, delay: 0.28, scale: 0.88 },
 ];
 
 export function ReelsDistributionScene({ active }: { active: boolean }) {
@@ -441,7 +390,7 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
           io.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -456,7 +405,7 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
       return;
     }
 
-    const start = performance.now() + 650;
+    const start = performance.now() + 550;
     const duration = 950;
     let rafId = 0;
 
@@ -478,61 +427,80 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
     return () => window.cancelAnimationFrame(rafId);
   }, [entered, reduced]);
 
-  // Repite el viaje de la tarjeta de reel suavemente cada 4.4s mientras esté en pantalla
+  // Repite el viaje de la tarjeta de reel suavemente cada 4.2s mientras esté en pantalla
   useEffect(() => {
     if (!entered || !active || reduced) return;
     const id = window.setInterval(() => {
       setCycle((c) => c + 1);
-    }, 4400);
+    }, 4200);
     return () => window.clearInterval(id);
   }, [active, entered, reduced]);
 
   return (
-    <div ref={sceneRef} className="space-y-6 select-none">
-      {/* Escenario animado Tu página -> Tuespacio */}
+    <div
+      ref={sceneRef}
+      className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center select-none"
+    >
+      {/* Escenario animado más grande y pulido: Tu página -> Tuespacio */}
       <div
-        className="relative w-full h-[210px] bg-[#FAFAFA] border border-[#EAEAEA] rounded-lg px-4 sm:px-6 flex items-center justify-between overflow-hidden"
+        className="lg:col-span-7 relative w-full h-[238px] sm:h-[280px] bg-[#FAFAFA] border border-[#EAEAEA] rounded-xl px-4 sm:px-8 flex items-center justify-between overflow-hidden"
         aria-label="Animación de un reel que sale de Tu página, se duplica y viaja hacia Tuespacio"
       >
         {/* Perfil izquierdo: Tu página */}
-        <div className="relative z-10 w-[104px] sm:w-[116px] bg-white border-[1.5px] border-[#111111] rounded-lg p-2.5 flex flex-col items-center gap-2">
-          <div className="w-full flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full border-[1.5px] border-[#111111] shrink-0" />
-            <span className="text-[11px] font-semibold text-[#111111] truncate">
+        <div className="relative z-10 w-[108px] sm:w-[148px] bg-white border-[1.5px] border-[#111111] rounded-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5">
+          <div className="w-full flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full border-[1.5px] border-[#111111] shrink-0 flex items-center justify-center">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
+            </span>
+            <span className="text-[11px] sm:text-[13px] font-semibold text-[#111111] truncate">
               Tu página
             </span>
           </div>
-          {/* Tarjeta Reel base */}
-          <div className="w-full h-[76px] rounded border border-[#EAEAEA] bg-[#FAFAFA] flex items-center justify-center">
-            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
+          {/* Tarjeta Reel vertical 9:16 */}
+          <div className="relative w-full h-[98px] sm:h-[124px] rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] flex flex-col items-center justify-center gap-2 overflow-hidden">
+            <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-7 sm:h-7" fill="none" aria-hidden="true">
               <path
-                d="M8 6 L18 12 L8 18 Z"
+                d="M8.5 6.5 L18 12 L8.5 17.5 Z"
                 stroke="#111111"
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
             </svg>
+            <div className="absolute inset-x-2.5 bottom-2.5 h-[2px] rounded-full bg-[#111111]/12 overflow-hidden">
+              <div className="h-full w-1/2 bg-[#111111]/45 rounded-full" />
+            </div>
           </div>
         </div>
 
-        {/* Línea curva punteada entre perfiles + Tarjeta duplicada viajando */}
+        {/* Trayectoria curva punteada + Tarjeta duplicada viajando en arco */}
         <div className="relative flex-1 h-full flex items-center justify-center">
           <svg
-            viewBox="0 0 180 120"
-            className="w-full h-[120px] overflow-visible"
+            viewBox="0 0 220 140"
+            className="w-full h-[140px] overflow-visible"
             fill="none"
             aria-hidden="true"
           >
             <motion.path
-              d="M 6 76 Q 90 12 174 76"
+              d="M 6 88 Q 110 10 214 88"
               stroke="#111111"
-              strokeOpacity="0.35"
+              strokeOpacity="0.32"
               strokeWidth="1.5"
               strokeDasharray="4 5"
               strokeLinecap="round"
               initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
               animate={entered ? { pathLength: 1 } : { pathLength: 0 }}
               transition={{ duration: 0.85, ease: MOTION_EASE }}
+            />
+            {/* Punta direccional en llegada */}
+            <motion.path
+              d="M 206 79 L 214 88 L 204 91"
+              stroke="#E11D2E"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={reduced ? { opacity: 1 } : { opacity: 0 }}
+              animate={entered ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ duration: 0.35, delay: 0.65 }}
             />
           </svg>
 
@@ -542,27 +510,28 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
               key={`reel-fly-${cycle}`}
               initial={
                 reduced
-                  ? { x: 0, y: -16, scale: 0.9, opacity: 1 }
-                  : { x: -72, y: 12, scale: 0.72, opacity: 0 }
+                  ? { x: 0, y: -22, scale: 1, opacity: 1 }
+                  : { x: -86, y: 18, scale: 0.72, opacity: 0, rotate: -6 }
               }
               animate={
                 reduced
-                  ? { x: 0, y: -16, scale: 0.9, opacity: 1 }
+                  ? { x: 0, y: -22, scale: 1, opacity: 1 }
                   : {
-                      x: [-72, 0, 72],
-                      y: [12, -34, 12],
-                      scale: [0.75, 1.05, 0.82],
+                      x: [-86, 0, 86],
+                      y: [18, -42, 18],
+                      scale: [0.75, 1.08, 0.84],
+                      rotate: [-6, 0, 6],
                       opacity: [0, 1, 1, 0],
                     }
               }
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 1.55, ease: MOTION_EASE, times: [0, 0.45, 0.88, 1] }
+                  : { duration: 1.65, ease: MOTION_EASE, times: [0, 0.45, 0.88, 1] }
               }
-              className="pointer-events-none absolute w-10 h-14 bg-white border-[1.5px] border-[#E11D2E] rounded flex items-center justify-center z-20"
+              className="pointer-events-none absolute w-11 h-[62px] sm:w-14 sm:h-[78px] bg-white border-[1.5px] border-[#E11D2E] rounded-lg flex flex-col items-center justify-center z-20"
             >
-              <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 20 20" className="w-5 h-5" fill="none" aria-hidden="true">
                 <path
                   d="M7 5 L15 10 L7 15 Z"
                   stroke="#E11D2E"
@@ -570,34 +539,44 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
                   strokeLinejoin="round"
                 />
               </svg>
+              <span className="mt-1.5 w-6 sm:w-7 h-[2px] rounded-full bg-[#E11D2E]/35" />
             </motion.div>
           )}
         </div>
 
-        {/* Perfil derecho: Tuespacio + corazones de línea */}
-        <div className="relative z-10 w-[104px] sm:w-[116px] bg-white border-[1.5px] border-[#E11D2E] rounded-lg p-2.5 flex flex-col items-center gap-2">
+        {/* Perfil derecho: Tuespacio + pulso de llegada + corazones de línea */}
+        <motion.div
+          key={`dest-card-${cycle}`}
+          animate={
+            entered && !reduced
+              ? { scale: [1, 1, 1.035, 1] }
+              : { scale: 1 }
+          }
+          transition={{ duration: 1.9, times: [0, 0.72, 0.86, 1], ease: MOTION_EASE }}
+          className="relative z-10 w-[108px] sm:w-[148px] bg-white border-[1.5px] border-[#E11D2E] rounded-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5"
+        >
           {/* Corazones de línea fina que brotan al llegar */}
           {entered && !reduced && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-3 left-1/2"
+              className="pointer-events-none absolute -top-3.5 left-1/2"
             >
               {FLOATING_HEARTS.map((h) => (
                 <motion.svg
                   key={`heart-${cycle}-${h.id}`}
                   viewBox="0 0 20 20"
-                  className="absolute w-4 h-4 -ml-2"
+                  className="absolute w-4 h-4 sm:w-5 sm:h-5 -ml-2"
                   fill="none"
-                  initial={{ x: h.x, y: 10, opacity: 0, scale: 0.5 }}
+                  initial={{ x: h.x, y: 12, opacity: 0, scale: 0.5 }}
                   animate={{
                     x: h.x,
-                    y: [10, -18, -32],
+                    y: [12, -20, -38],
                     opacity: [0, 1, 0],
-                    scale: [0.5, h.scale, 0.8],
+                    scale: [0.5, h.scale, 0.85],
                   }}
                   transition={{
-                    duration: 1.25,
-                    delay: 1.1 + h.delay,
+                    duration: 1.3,
+                    delay: 1.18 + h.delay,
                     ease: 'easeOut',
                   }}
                 >
@@ -612,202 +591,58 @@ export function ReelsDistributionScene({ active }: { active: boolean }) {
             </div>
           )}
 
-          <div className="w-full flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-[#E11D2E] shrink-0" />
-            <span className="text-[11px] font-semibold text-[#111111] truncate">
+          <div className="w-full flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[#E11D2E] shrink-0" />
+            <span className="text-[11px] sm:text-[13px] font-semibold text-[#111111] truncate">
               Tuespacio
             </span>
           </div>
-          <div className="w-full h-[76px] rounded border border-[#E11D2E]/30 bg-[#E11D2E]/[0.03] flex items-center justify-center">
-            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" aria-hidden="true">
+          <div className="relative w-full h-[98px] sm:h-[124px] rounded-lg border border-[#E11D2E]/30 bg-[#E11D2E]/[0.03] flex flex-col items-center justify-center gap-2 overflow-hidden">
+            <svg viewBox="0 0 24 24" className="w-6 h-6 sm:w-7 sm:h-7" fill="none" aria-hidden="true">
               <path
-                d="M8 6 L18 12 L8 18 Z"
+                d="M8.5 6.5 L18 12 L8.5 17.5 Z"
                 stroke="#E11D2E"
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
             </svg>
+            <div className="absolute inset-x-2.5 bottom-2.5 h-[2px] rounded-full bg-[#E11D2E]/15 overflow-hidden">
+              <div className="h-full w-2/3 bg-[#E11D2E] rounded-full" />
+            </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Contadores de audiencia */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="border border-[#EAEAEA] rounded-md px-4 py-3.5 bg-white">
-          <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#111111] tabular-nums">
-            {tiktokCount} mil en TikTok
-          </p>
-        </div>
-        <div className="border border-[#EAEAEA] rounded-md px-4 py-3.5 bg-white">
-          <p className="text-[20px] font-semibold tracking-[-0.02em] text-[#111111] tabular-nums">
-            {fbCount} mil en Facebook
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================================
-   6) TEMPORADA: Línea horizontal en escritorio / vertical en celular que se dibuja al entrar
-   con 3 nodos que se encienden en orden
-   ============================================================================ */
-export function SeasonTimeline() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const reduced = useReducedMotion();
-  const [entered, setEntered] = useState<boolean>(() => Boolean(reduced));
-
-  useEffect(() => {
-    if (entered) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setEntered(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setEntered(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [entered]);
-
-  return (
-    <div ref={ref} className="mt-10 sm:mt-14">
-      {/* Escritorio: línea horizontal con 3 nodos */}
-      <div className="hidden md:block">
-        <div className="relative pt-1">
-          {/* Línea base gris + línea animada dibujándose */}
-          <svg
-            viewBox="0 0 900 24"
-            className="w-full h-6 overflow-visible"
-            fill="none"
-            preserveAspectRatio="none"
-            aria-hidden="true"
+      {/* Dos cifras grandes con 'mil' en serif itálica roja */}
+      <div className="lg:col-span-5 grid grid-cols-2 lg:grid-cols-1 gap-6 lg:gap-0 lg:divide-y lg:divide-[#EAEAEA]">
+        <div className="lg:pb-7">
+          <p
+            className="font-sans font-bold tracking-[-0.03em] leading-none text-[#111111] tabular-nums"
+            style={{ fontSize: 'clamp(2.5rem, 4.8vw, 3.85rem)' }}
           >
-            <line
-              x1="12"
-              y1="12"
-              x2="888"
-              y2="12"
-              stroke="#EAEAEA"
-              strokeWidth="1.5"
-            />
-            <motion.line
-              x1="12"
-              y1="12"
-              x2="888"
-              y2="12"
-              stroke="#111111"
-              strokeWidth="1.5"
-              initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-              animate={entered ? { pathLength: 1 } : { pathLength: 0 }}
-              transition={{ duration: 0.95, ease: MOTION_EASE }}
-            />
-          </svg>
-
-          <div className="grid grid-cols-3 gap-10 -mt-[19px]">
-            {SEASON_MILESTONES.map((item, idx) => {
-              const delay = reduced ? 0 : 0.16 + idx * 0.26;
-              return (
-                <div key={item.month} className="flex flex-col items-start">
-                  {/* Nodo que se enciende */}
-                  <motion.div
-                    initial={
-                      reduced
-                        ? { scale: 1, opacity: 1 }
-                        : { scale: 0.4, opacity: 0 }
-                    }
-                    animate={
-                      entered
-                        ? { scale: 1, opacity: 1 }
-                        : { scale: 0.4, opacity: 0 }
-                    }
-                    transition={{ ...MOTION_SPRING, stiffness: 300, damping: 22, delay }}
-                    className="w-3.5 h-3.5 rounded-full bg-[#FFFFFF] border-2 border-[#E11D2E] flex items-center justify-center"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E]" />
-                  </motion.div>
-
-                  <motion.div
-                    initial={reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                    animate={entered ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                    transition={{ duration: 0.45, delay: delay + 0.08, ease: MOTION_EASE }}
-                    className="mt-6 space-y-2"
-                  >
-                    <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111]">
-                      {item.month}
-                    </h3>
-                    <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                      {item.description}
-                    </p>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
+            {tiktokCount}{' '}
+            <em className="font-editorial italic font-normal text-[#E11D2E] text-[1.12em]">
+              mil
+            </em>
+          </p>
+          <p className="mt-2.5 text-[15px] font-medium text-[#6B6B6B]">
+            TikTok
+          </p>
         </div>
-      </div>
 
-      {/* Celular: línea vertical con 3 nodos */}
-      <div className="md:hidden relative pl-7">
-        {/* Línea vertical base + animada */}
-        <svg
-          viewBox="0 0 12 260"
-          className="absolute left-[5px] top-2 bottom-4 w-3 h-[calc(100%-24px)] overflow-visible"
-          fill="none"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <line x1="6" y1="0" x2="6" y2="260" stroke="#EAEAEA" strokeWidth="1.5" />
-          <motion.line
-            x1="6"
-            y1="0"
-            x2="6"
-            y2="260"
-            stroke="#111111"
-            strokeWidth="1.5"
-            initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-            animate={entered ? { pathLength: 1 } : { pathLength: 0 }}
-            transition={{ duration: 0.85, ease: MOTION_EASE }}
-          />
-        </svg>
-
-        <div className="space-y-8">
-          {SEASON_MILESTONES.map((item, idx) => {
-            const delay = reduced ? 0 : 0.14 + idx * 0.22;
-            return (
-              <div key={item.month} className="relative">
-                <motion.div
-                  initial={reduced ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
-                  animate={entered ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
-                  transition={{ ...MOTION_SPRING, stiffness: 300, damping: 22, delay }}
-                  className="absolute -left-7 top-1.5 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#E11D2E] flex items-center justify-center"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E11D2E]" />
-                </motion.div>
-
-                <motion.div
-                  initial={reduced ? { opacity: 1, x: 0 } : { opacity: 0, x: 8 }}
-                  animate={entered ? { opacity: 1, x: 0 } : { opacity: 0, x: 8 }}
-                  transition={{ duration: 0.4, delay: delay + 0.06, ease: MOTION_EASE }}
-                  className="space-y-1"
-                >
-                  <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#111111]">
-                    {item.month}
-                  </h3>
-                  <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                    {item.description}
-                  </p>
-                </motion.div>
-              </div>
-            );
-          })}
+        <div className="lg:pt-7">
+          <p
+            className="font-sans font-bold tracking-[-0.03em] leading-none text-[#111111] tabular-nums"
+            style={{ fontSize: 'clamp(2.5rem, 4.8vw, 3.85rem)' }}
+          >
+            {fbCount}{' '}
+            <em className="font-editorial italic font-normal text-[#E11D2E] text-[1.12em]">
+              mil
+            </em>
+          </p>
+          <p className="mt-2.5 text-[15px] font-medium text-[#6B6B6B]">
+            Facebook
+          </p>
         </div>
       </div>
     </div>

@@ -2,14 +2,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   CES_OCCUPIED,
+  CES_PODCAST_ALL_URL,
+  CES_PODCAST_EXAMPLES,
   CES_TOTAL,
   CES_WHATSAPP_URL,
+  CesPodcastExample,
   HERO_SPECIALTY_ROWS,
   INCLUDED_ITEMS,
   IncludedSceneId,
   MOTION_EASE,
-  PODCAST_EPISODES,
-  PodcastEpisodeExample,
+  PODCAST_WALL_ROWS,
+  SocialPlatformId,
+  TUESPACIO_SOCIAL_LINKS,
   getCesUpdatedDate,
   useCesUpdatedDate,
   useInViewport,
@@ -24,9 +28,8 @@ import {
 import {
   FacebookVideoModal,
   HeroSlotsCard,
-  PodcastStudioIllustration,
+  PodcastStudioBadge,
   ReelsDistributionScene,
-  SeasonTimeline,
 } from './ces/CesFeatureScenes';
 import { CesProposalModal } from './ces/CesProposalModal';
 
@@ -50,6 +53,10 @@ const HERO_H1_WORDS = [
   'consulta.',
 ];
 
+// Palabra clave en serif itálica roja con compensación óptica (contraste de marca del home)
+const EDITORIAL_ACCENT_CLASS =
+  'font-editorial italic font-normal text-[#E11D2E] text-[1.13em] leading-[0.95] tracking-[-0.01em]';
+
 /* Flecha fina de 1.5px para micro-interacción en botones */
 function ButtonArrow() {
   return (
@@ -68,6 +75,99 @@ function ButtonArrow() {
       />
     </svg>
   );
+}
+
+/* Flecha diagonal fina que se desliza arriba-derecha al pasar el mouse */
+function SlidingDiagonalArrow({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={`${className} shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4.25 11.75 L11.75 4.25 M6 4.25 H11.75 V10"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/* Íconos minimalistas de línea (1.5px, monocromo #111111) para píldoras 'Síguenos' */
+function SocialLineIcon({ platform }: { platform: SocialPlatformId }) {
+  switch (platform) {
+    case 'facebook':
+      return (
+        <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+          <path
+            d="M14.2 3.2 H11.9 C10.1 3.2 9.1 4.3 9.1 6.1 V8.2 H6.8 V11 H9.1 V17 H12 V11 H14.1 L14.5 8.2 H12 V6.5 C12 5.9 12.3 5.5 13 5.5 H14.2 V3.2 Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'instagram':
+      return (
+        <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+          <rect
+            x="3.2"
+            y="3.2"
+            width="13.6"
+            height="13.6"
+            rx="3.8"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <circle cx="10" cy="10" r="3.2" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="13.8" cy="6.2" r="0.75" fill="currentColor" />
+        </svg>
+      );
+    case 'tiktok':
+      return (
+        <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+          <path
+            d="M11.6 3.2 V12.6 C11.6 14.4 10.2 15.9 8.4 15.9 C6.6 15.9 5.2 14.5 5.2 12.7 C5.2 10.9 6.6 9.5 8.4 9.5 C8.8 9.5 9.1 9.6 9.4 9.7"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M11.6 3.2 C11.9 5.2 13.4 6.8 15.4 7.1"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'youtube':
+      return (
+        <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+          <rect
+            x="2.6"
+            y="4.8"
+            width="14.8"
+            height="10.4"
+            rx="2.8"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M8.5 7.8 L12.7 10 L8.5 12.2 Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+  }
 }
 
 /* Muro de especialidades de fondo: 6 filas densas de borde a borde, opacidad 0.14-0.22, blur(3px) */
@@ -131,6 +231,82 @@ function HeroSpecialtyWall({ paused }: { paused: boolean }) {
   );
 }
 
+/* Marquesina de fondo del bloque Podcast: 2 filas de portadas reales circulando en direcciones opuestas */
+function PodcastCoverWall({ paused }: { paused: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden flex flex-col justify-center gap-4 sm:gap-5 ${
+        paused ? 'ces-paused' : ''
+      }`}
+      style={{ filter: 'blur(3px)', opacity: 0.35 }}
+    >
+      {PODCAST_WALL_ROWS.map((row) => (
+        <div key={row.id} className="flex w-full overflow-hidden">
+          {[0, 1].map((dupIdx) => (
+            <div
+              key={`${row.id}-track-${dupIdx}`}
+              className={
+                row.direction === 'left'
+                  ? 'ces-hero-track-left items-center'
+                  : 'ces-hero-track-right items-center'
+              }
+              style={
+                {
+                  '--ces-hero-dur': `${row.durationDesktopSec}s`,
+                  '--ces-hero-dur-mobile': `${row.durationMobileSec}s`,
+                } as React.CSSProperties
+              }
+            >
+              {row.images.map((src, idx) => (
+                <div
+                  key={`${row.id}-${dupIdx}-${idx}`}
+                  className="mx-2 sm:mx-2.5 w-[210px] sm:w-[300px] lg:w-[340px] aspect-[16/10] shrink-0 rounded-lg overflow-hidden bg-[#111111]"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* Respaldo oscuro con onda de audio cuando una tarjeta de entrevista no define portada */
+function DarkAudioWaveFallback() {
+  const heights = [18, 32, 48, 28, 60, 42, 70, 52, 34, 64, 74, 48, 58, 36, 66, 44, 28, 46, 30, 18];
+  return (
+    <svg
+      viewBox="0 0 240 120"
+      className="w-full h-full px-4 opacity-75"
+      preserveAspectRatio="xMidYMid meet"
+      fill="none"
+      aria-hidden="true"
+    >
+      {heights.map((h, i) => (
+        <rect
+          key={`fb-w-${i}`}
+          x={10 + i * 11.4}
+          y={60 - h / 2}
+          width="3.2"
+          height={h}
+          rx="1.6"
+          fill="#FFFFFF"
+          fillOpacity={i % 3 === 0 ? 0.5 : 0.28}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /* Frase de la fila 01 con resaltado sincronizado: Planeación, producción y publicación */
 function SocialSyncSentence({ phase }: { phase: 0 | 1 | 2 }) {
   const getWordClass = (target: 0 | 1 | 2) =>
@@ -161,11 +337,13 @@ export function CESPage(_props: CESPageProps) {
 
   const heroRef = useRef<HTMLElement | null>(null);
   const accordionRef = useRef<HTMLElement | null>(null);
-  const bonusRef = useRef<HTMLElement | null>(null);
+  const podcastRef = useRef<HTMLDivElement | null>(null);
+  const reelsRef = useRef<HTMLDivElement | null>(null);
 
   const heroOnScreen = useInViewport(heroRef, '120px');
   const accordionOnScreen = useInViewport(accordionRef, '120px');
-  const bonusOnScreen = useInViewport(bonusRef, '120px');
+  const podcastOnScreen = useInViewport(podcastRef, '120px');
+  const reelsOnScreen = useInViewport(reelsRef, '120px');
 
   // Acordeón: primera abierta por defecto, solo una abierta a la vez
   const [openAccordionId, setOpenAccordionId] = useState<IncludedSceneId | null>('social');
@@ -173,7 +351,7 @@ export function CESPage(_props: CESPageProps) {
 
   // Modales: formulario de propuesta y reproductor de episodios
   const [modalOpen, setModalOpen] = useState<boolean>(resolveModalOpenFromHash);
-  const [activeEpisode, setActiveEpisode] = useState<PodcastEpisodeExample | null>(null);
+  const [activeEpisode, setActiveEpisode] = useState<CesPodcastExample | null>(null);
 
   const anyModalOpen = modalOpen || Boolean(activeEpisode);
 
@@ -309,18 +487,21 @@ export function CESPage(_props: CESPageProps) {
       </section>
 
       {/* =====================================================================
-          3) QUÉ INCLUYE — ACORDEÓN INTERACTIVO CON 5 ESCENAS SVG A LA MEDIDA
+          3) QUÉ INCLUYE — ACORDEÓN INTERACTIVO CON TIPOGRAFÍA DE MARCA
          ===================================================================== */}
       <section
         ref={accordionRef}
         className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
       >
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
-          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
-            Qué incluye
+          <h2
+            className="font-sans font-bold tracking-[-0.025em] leading-[1.1] text-[#111111]"
+            style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}
+          >
+            Qué <em className={EDITORIAL_ACCENT_CLASS}>incluye</em>
           </h2>
 
-          <div className="mt-10 sm:mt-12 border-t border-[#EAEAEA] divide-y divide-[#EAEAEA]">
+          <div className="mt-10 sm:mt-14 border-t border-[#EAEAEA] divide-y divide-[#EAEAEA]">
             {INCLUDED_ITEMS.map((item) => {
               const isOpen = openAccordionId === item.id;
               const panelId = `ces-accordion-panel-${item.id}`;
@@ -336,7 +517,7 @@ export function CESPage(_props: CESPageProps) {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleAccordion(item.id)}
-                      className="w-full py-6 sm:py-7 flex items-center justify-between gap-4 text-left group focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded"
+                      className="w-full py-6 sm:py-8 flex items-center justify-between gap-4 text-left group focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded"
                     >
                       <span className="flex items-baseline gap-4 sm:gap-7 min-w-0">
                         <span
@@ -346,15 +527,20 @@ export function CESPage(_props: CESPageProps) {
                         >
                           {item.num}
                         </span>
-                        <span className="text-[21px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#111111] group-hover:text-[#E11D2E] transition-colors duration-200">
-                          {item.title}
+                        <span
+                          className="font-sans font-bold tracking-[-0.025em] leading-[1.12] text-[#111111] group-hover:opacity-80 transition-opacity duration-200"
+                          style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)' }}
+                        >
+                          {item.titlePrefix}
+                          <em className={EDITORIAL_ACCENT_CLASS}>{item.titleAccent}</em>
+                          {item.titleSuffix ?? ''}
                         </span>
                       </span>
 
                       {/* Signo + que rota suavemente a × */}
                       <span
                         aria-hidden="true"
-                        className={`w-9 h-9 shrink-0 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                        className={`w-10 h-10 shrink-0 rounded-full border flex items-center justify-center transition-colors duration-200 ${
                           isOpen
                             ? 'border-[#111111] text-[#111111]'
                             : 'border-[#EAEAEA] text-[#6B6B6B] group-hover:border-[#111111]/40 group-hover:text-[#111111]'
@@ -401,7 +587,7 @@ export function CESPage(_props: CESPageProps) {
                             )}
                           </div>
 
-                          {/* Derecha (abajo en celular): Escena SVG propia (~300px) */}
+                          {/* Derecha (abajo en celular): Escena SVG propia */}
                           <div className="lg:col-span-7">
                             {item.id === 'social' && (
                               <SceneSocialManagement
@@ -434,159 +620,205 @@ export function CESPage(_props: CESPageProps) {
       </section>
 
       {/* =====================================================================
-          5) INCLUIDO SIN COSTO — DOS BLOQUES GRANDES (PODCAST + REELS)
+          4) INCLUIDO SIN COSTO — DOS BLOQUES APILADOS A TODO EL ANCHO
          ===================================================================== */}
-      <section
-        ref={bonusRef}
-        className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
-      >
-        <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
-          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
-            Incluido sin costo
-          </h2>
+      <section className="bg-[#FFFFFF]">
+        {/* (a) BLOQUE PODCAST A TODO EL ANCHO CON MARQUESINA DE PORTADAS */}
+        <div
+          ref={podcastRef}
+          className="relative overflow-hidden bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
+        >
+          {/* Fondo de 2 filas de portadas del podcast en direcciones opuestas */}
+          <PodcastCoverWall paused={!podcastOnScreen || anyModalOpen} />
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* (a) BLOQUE PODCAST */}
-            <div className="border border-[#EAEAEA] rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-7 bg-white">
-              <div className="space-y-3">
-                <h3 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#111111]">
-                  Dos entrevistas en el podcast de Tuespacio
-                </h3>
-                <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                  Enero y febrero–marzo, difundidas en Facebook y TikTok.
+          {/* Degradado blanco suave para garantizar lectura perfecta */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1]"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.78) 46%, rgba(255,255,255,0.92) 100%)',
+            }}
+          />
+
+          <div className="relative z-10 max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
+            <h2
+              className="font-sans font-bold tracking-[-0.025em] leading-[1.1] text-[#111111]"
+              style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}
+            >
+              Incluido <em className={EDITORIAL_ACCENT_CLASS}>sin costo</em>
+            </h2>
+
+            <div className="mt-10 sm:mt-14 pt-10 sm:pt-12 border-t border-[#111111]/10">
+              {/* Detalle compacto: micrófono AL AIRE + dato '+170 episodios' */}
+              <PodcastStudioBadge active={podcastOnScreen && !anyModalOpen} />
+
+              <h3
+                className="mt-6 font-sans font-bold tracking-[-0.025em] leading-[1.12] text-[#111111] max-w-[24ch]"
+                style={{ fontSize: 'clamp(1.75rem, 3.4vw, 2.65rem)' }}
+              >
+                Dos entrevistas en el{' '}
+                <em className={EDITORIAL_ACCENT_CLASS}>podcast</em> de Tuespacio
+              </h3>
+
+              <p className="mt-4 text-[18px] sm:text-[19px] leading-[1.55] text-[#111111]/85 font-medium max-w-[54ch]">
+                Una entrevista te humaniza: genera confianza antes de que agenden su consulta.
+              </p>
+
+              <p className="mt-2.5 text-[15px] text-[#6B6B6B]">
+                Enero y febrero–marzo · difundidas en Facebook y TikTok
+              </p>
+
+              {/* Fila 'Ejemplos de entrevistas' con tarjetas horizontales 16:9 */}
+              <div className="mt-10 sm:mt-12">
+                <p className="text-sm font-semibold text-[#111111] tracking-[-0.01em]">
+                  Ejemplos de entrevistas
                 </p>
-              </div>
 
-              <PodcastStudioIllustration active={bonusOnScreen && !anyModalOpen} />
-
-              <div className="space-y-3.5 pt-3 border-t border-[#EAEAEA]">
-                <p className="text-sm font-semibold text-[#111111]">
-                  Ejemplos de episodios con especialistas
-                </p>
-
-                <div
-                  className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
-                    !bonusOnScreen || anyModalOpen ? 'ces-paused' : ''
-                  }`}
-                >
-                  {PODCAST_EPISODES.map((ep, epIdx) => {
-                    const waveHeights =
-                      epIdx === 0
-                        ? [16, 28, 44, 24, 56, 38, 66, 48, 32, 62, 72, 46, 58, 34, 64, 42, 26, 48, 30, 18]
-                        : [20, 36, 26, 52, 40, 68, 44, 30, 60, 74, 50, 36, 62, 46, 54, 28, 42, 34, 22, 16];
-
-                    return (
-                      <button
-                        key={ep.id}
-                        type="button"
-                        onClick={() => setActiveEpisode(ep)}
-                        className="group w-full text-left border border-[#EAEAEA] hover:border-[#111111] active:scale-[0.985] rounded-lg overflow-hidden bg-white transition-all duration-200 flex flex-col focus-visible:outline-2 focus-visible:outline-[#E11D2E]"
-                      >
-                        {/* Miniatura oscura tipo reproductor con onda blanca animada al hover y botón rojo grande */}
-                        <div className="relative w-full h-[156px] sm:h-[168px] bg-[#111111] flex items-center justify-center overflow-hidden">
-                          <svg
-                            viewBox="0 0 240 96"
-                            className="absolute inset-0 w-full h-full px-3 opacity-80 group-hover:opacity-100 transition-opacity duration-200"
-                            preserveAspectRatio="xMidYMid meet"
-                            fill="none"
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-5">
+                  {CES_PODCAST_EXAMPLES.map((ep) => (
+                    <button
+                      key={ep.url}
+                      type="button"
+                      onClick={() => setActiveEpisode(ep)}
+                      className="group w-full text-left flex flex-col focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded-xl"
+                    >
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#111111] border border-[#111111]/15 flex items-center justify-center">
+                        {ep.cover ? (
+                          <img
+                            src={ep.cover}
+                            alt=""
                             aria-hidden="true"
-                          >
-                            {waveHeights.map((h, i) => {
-                              const x = 10 + i * 11.4;
-                              const y = 48 - h / 2;
-                              return (
-                                <rect
-                                  key={`${ep.id}-wave-${i}`}
-                                  x={x}
-                                  y={y}
-                                  width="3.2"
-                                  height={h}
-                                  rx="1.6"
-                                  fill="#FFFFFF"
-                                  fillOpacity={i % 3 === 0 ? 0.55 : 0.38}
-                                  className="ces-pod-card-wave"
-                                  style={
-                                    {
-                                      '--ces-wave-dur': `${0.85 + (i % 5) * 0.16}s`,
-                                      '--ces-wave-delay': `${(i % 7) * 0.08}s`,
-                                    } as React.CSSProperties
-                                  }
-                                />
-                              );
-                            })}
-                          </svg>
-
-                          {/* Sutil línea inferior de reproductor */}
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-x-4 bottom-3.5 h-[2px] rounded-full bg-white/15 overflow-hidden"
-                          >
-                            <div className="h-full w-1/3 group-hover:w-2/3 bg-[#E11D2E] transition-all duration-500 ease-out" />
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover object-top scale-105 blur-[6px] group-hover:blur-[2px] group-hover:scale-110 transition-all duration-500 ease-out"
+                          />
+                        ) : (
+                          <div className="absolute inset-0">
+                            <DarkAudioWaveFallback />
                           </div>
+                        )}
 
-                          {/* Botón de play rojo grande */}
-                          <span className="relative z-10 w-14 h-14 rounded-full bg-[#E11D2E] group-hover:bg-[#FF2438] group-hover:scale-105 text-white flex items-center justify-center transition-all duration-200">
-                            <svg
-                              viewBox="0 0 20 20"
-                              className="w-6 h-6 translate-x-[1.5px]"
-                              fill="currentColor"
-                              aria-hidden="true"
-                            >
-                              <path d="M6.2 4.3 C5.7 4 5 4.35 5 4.95 V15.05 C5 15.65 5.7 16 6.2 15.7 L15.1 10.65 C15.6 10.35 15.6 9.65 15.1 9.35 L6.2 4.3 Z" />
-                            </svg>
-                          </span>
-                        </div>
+                        {/* Velo oscuro */}
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#111111]/45 group-hover:bg-[#111111]/30 transition-colors duration-300"
+                        />
 
-                        {/* Etiqueta debajo */}
-                        <div className="px-4 py-3.5 bg-white border-t border-[#EAEAEA]">
-                          <span className="block text-sm font-semibold text-[#111111] leading-snug">
-                            {ep.label}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                        {/* Botón píldora blanco centrado con ícono de play */}
+                        <span className="relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-[#111111] text-[13.5px] font-semibold tracking-[-0.01em] group-hover:scale-105 transition-transform duration-200">
+                          <svg
+                            viewBox="0 0 16 16"
+                            className="w-3.5 h-3.5 text-[#E11D2E] translate-x-[0.5px]"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M4.2 2.8 C3.7 2.5 3.1 2.85 3.1 3.45 V12.55 C3.1 13.15 3.7 13.5 4.2 13.2 L12.3 8.65 C12.8 8.35 12.8 7.65 12.3 7.35 L4.2 2.8 Z" />
+                          </svg>
+                          <span>Ver podcast</span>
+                        </span>
+                      </div>
+
+                      <span className="mt-3 text-[15px] font-semibold text-[#111111] group-hover:text-[#E11D2E] transition-colors leading-snug">
+                        {ep.label}
+                      </span>
+                    </button>
+                  ))}
+
+                  {/* Tercera tarjeta-enlace: Ver todos los episodios */}
+                  <a
+                    href={CES_PODCAST_ALL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group w-full text-left flex flex-col focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded-xl"
+                  >
+                    <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-[#111111] border border-[#111111]/15 flex items-center justify-center">
+                      <div className="absolute inset-0 opacity-55 group-hover:opacity-75 transition-opacity duration-300">
+                        <DarkAudioWaveFallback />
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/35 to-[#111111]/50"
+                      />
+                      <span className="relative z-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-[#111111] text-[13.5px] font-semibold tracking-[-0.01em] group-hover:scale-105 transition-transform duration-200">
+                        <span>Ver todos los episodios</span>
+                        <SlidingDiagonalArrow className="w-3.5 h-3.5 text-[#E11D2E]" />
+                      </span>
+                    </div>
+
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#111111] group-hover:text-[#E11D2E] transition-colors leading-snug">
+                      <span>Ver todos los episodios</span>
+                      <SlidingDiagonalArrow className="w-3.5 h-3.5 text-[#6B6B6B] group-hover:text-[#E11D2E]" />
+                    </span>
+                  </a>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* (b) BLOQUE REELS */}
-            <div className="border border-[#EAEAEA] rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-7 bg-white">
-              <div className="space-y-3">
-                <h3 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#111111]">
-                  Tus reels también en nuestras redes
-                </h3>
-                <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                  148 mil seguidores en TikTok y 132 mil en Facebook.
-                </p>
+        {/* (b) BLOQUE REELS A TODO EL ANCHO (APILADO DEBAJO) */}
+        <div
+          ref={reelsRef}
+          className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
+        >
+          <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
+            <h3
+              className="font-sans font-bold tracking-[-0.025em] leading-[1.12] text-[#111111] max-w-[24ch]"
+              style={{ fontSize: 'clamp(1.75rem, 3.4vw, 2.65rem)' }}
+            >
+              Tus <em className={EDITORIAL_ACCENT_CLASS}>reels</em> también en nuestras redes
+            </h3>
+
+            <p className="mt-4 text-[18px] sm:text-[19px] leading-[1.55] text-[#6B6B6B] max-w-[54ch]">
+              Tu contenido llega a nuestra audiencia: más tabasqueños te conocen sin costo.
+            </p>
+
+            {/* Animación ampliada Tu página -> Tuespacio + cifras grandes '148 mil' y '132 mil' */}
+            <div className="mt-10 sm:mt-12">
+              <ReelsDistributionScene active={reelsOnScreen && !anyModalOpen} />
+            </div>
+
+            {/* Píldoras 'Síguenos' con ícono minimalista de línea monocromo #111 + flecha diagonal */}
+            <div className="mt-10 sm:mt-12 pt-8 border-t border-[#EAEAEA] flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+              <span className="text-sm font-semibold text-[#111111] shrink-0">
+                Síguenos
+              </span>
+
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                {TUESPACIO_SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2.5 px-4 py-2.5 min-h-[44px] rounded-full border border-[#EAEAEA] hover:border-[#111111] bg-white text-[14px] font-medium text-[#111111] transition-colors duration-150"
+                  >
+                    <SocialLineIcon platform={social.id} />
+                    <span>{social.label}</span>
+                    <SlidingDiagonalArrow className="w-3.5 h-3.5 text-[#6B6B6B] group-hover:text-[#111111]" />
+                  </a>
+                ))}
               </div>
-
-              <ReelsDistributionScene active={bonusOnScreen && !anyModalOpen} />
             </div>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          6) TEMPORADA — LÍNEA CON 3 NODOS EN ORDEN (HORIZONTAL / VERTICAL EN MÓVIL)
-         ===================================================================== */}
-      <section className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
-        <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
-          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
-            Temporada
-          </h2>
-
-          <SeasonTimeline />
-        </div>
-      </section>
-
-      {/* =====================================================================
-          7) CIERRE (mismo cierre gris #F6F6F6 con micro-interacción en el botón)
+          5) CIERRE (banda gris #F6F6F6 con tipografía de contraste de marca)
          ===================================================================== */}
       <section className="bg-[#F6F6F6] py-[72px] md:py-[120px]">
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
-          <h2 className="text-[28px] sm:text-[38px] font-semibold tracking-[-0.02em] leading-[1.15] text-[#111111] max-w-[24ch]">
-            Quedan {CES_TOTAL - CES_OCCUPIED} lugares para la temporada enero–marzo 2027.
+          <h2
+            className="font-sans font-bold tracking-[-0.025em] leading-[1.14] text-[#111111] max-w-[24ch]"
+            style={{ fontSize: 'clamp(1.85rem, 3.8vw, 2.75rem)' }}
+          >
+            Quedan{' '}
+            <em className={EDITORIAL_ACCENT_CLASS}>
+              {CES_TOTAL - CES_OCCUPIED} lugares
+            </em>{' '}
+            para la temporada enero–marzo 2027.
           </h2>
 
           <p className="mt-5 text-[17px] leading-[1.6] text-[#6B6B6B]">

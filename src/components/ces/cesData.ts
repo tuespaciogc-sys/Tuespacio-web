@@ -247,7 +247,9 @@ export type IncludedSceneId = 'social' | 'pieces' | 'audiovisual' | 'targeting' 
 export interface IncludedAccordionItem {
   id: IncludedSceneId;
   num: string;
-  title: string;
+  titlePrefix: string;
+  titleAccent: string;
+  titleSuffix?: string;
   description: string;
 }
 
@@ -255,31 +257,37 @@ export const INCLUDED_ITEMS: IncludedAccordionItem[] = [
   {
     id: 'social',
     num: '01',
-    title: 'Manejo de redes',
+    titlePrefix: 'Manejo de ',
+    titleAccent: 'redes',
     description: 'Planeación, producción y publicación según tu especialidad.',
   },
   {
     id: 'pieces',
     num: '02',
-    title: 'Hasta 12 piezas al mes',
+    titlePrefix: 'Hasta 12 ',
+    titleAccent: 'piezas',
+    titleSuffix: ' al mes',
     description: 'Reels, diseño y fotografía.',
   },
   {
     id: 'audiovisual',
     num: '03',
-    title: 'Producción audiovisual',
+    titlePrefix: 'Producción ',
+    titleAccent: 'audiovisual',
     description: 'Sesión de 2 h 30 cada 45 días.',
   },
   {
     id: 'targeting',
     num: '04',
-    title: 'Pauta segmentada',
+    titlePrefix: 'Pauta ',
+    titleAccent: 'segmentada',
     description: 'Por zona, edad e intereses.',
   },
   {
     id: 'report',
     num: '05',
-    title: 'Reporte mensual',
+    titlePrefix: 'Reporte ',
+    titleAccent: 'mensual',
     description: 'Resultados contra la meta acordada.',
   },
 ];
@@ -312,36 +320,89 @@ export const TABASCO_CITIES: TabascoCityPoint[] = [
   { name: 'Tenosique', x: 509, y: 239, tier: 2 },
 ];
 
-export interface PodcastEpisodeExample {
-  id: string;
+export interface CesPodcastExample {
   label: string;
   url: string;
+  cover?: string;
 }
 
-export const PODCAST_EPISODES: PodcastEpisodeExample[] = [
+// Arreglo editable: agrega más entrevistas pegando { label, url, cover }
+export const CES_PODCAST_EXAMPLES: CesPodcastExample[] = [
   {
-    id: 'ep-oftalmologia',
-    label: 'Episodio con especialista · Oftalmología',
+    label: 'Entrevista con especialista · Oftalmología',
     url: 'https://www.facebook.com/watch/?v=3663545367232018',
+    cover: '/assets/aistudio/image_2dc359ab.png',
   },
   {
-    id: 'ep-especialista',
-    label: 'Episodio con especialista',
+    label: 'Entrevista en el podcast',
     url: 'https://www.facebook.com/watch/?v=910073953921170',
+    cover: '/assets/aistudio/image_fe930a42.png',
   },
 ];
 
-export const SEASON_MILESTONES = [
+export const CES_PODCAST_ALL_URL = 'https://www.facebook.com/tuespaciogc/videos';
+
+// 2 filas de portadas y fotos reales del podcast existentes en el proyecto para la marquesina de fondo
+export const PODCAST_WALL_ROWS: {
+  id: string;
+  direction: 'left' | 'right';
+  durationDesktopSec: number;
+  durationMobileSec: number;
+  images: string[];
+}[] = [
   {
-    month: 'Diciembre',
-    description: 'Aparta tu lugar.',
+    id: 'pod-wall-1',
+    direction: 'left',
+    durationDesktopSec: 54,
+    durationMobileSec: 78,
+    images: [
+      '/assets/podcast-covers/ep-viral-pamela.jpg',
+      '/assets/podcast-covers/ep-juan-manuel-vane.jpg',
+      '/assets/podcast-covers/ep-vibras-dance.jpg',
+      '/assets/podcast-covers/ep-remambaramba.jpg',
+      '/assets/aistudio/image_2dc359ab.png',
+    ],
   },
   {
-    month: 'Enero',
-    description: 'Inicio de publicaciones.',
+    id: 'pod-wall-2',
+    direction: 'right',
+    durationDesktopSec: 60,
+    durationMobileSec: 84,
+    images: [
+      '/assets/podcast-covers/ep-mani-entrevista.jpg',
+      '/assets/podcast-covers/ep-mani-adelanto.jpg',
+      '/assets/podcast-covers/ep-asi-iniciaron.jpg',
+      '/assets/podcast-covers/ep-comunidad.jpg',
+      '/assets/aistudio/image_fe930a42.png',
+    ],
+  },
+];
+
+export type SocialPlatformId = 'facebook' | 'instagram' | 'tiktok' | 'youtube';
+
+export const TUESPACIO_SOCIAL_LINKS: {
+  id: SocialPlatformId;
+  label: string;
+  url: string;
+}[] = [
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    url: 'https://www.facebook.com/tuespaciogc',
   },
   {
-    month: 'Marzo',
-    description: 'Cierre y reporte final.',
+    id: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/tuespaciomedios_',
   },
-] as const;
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    url: 'https://www.tiktok.com/@tuespaci0',
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    url: 'https://www.youtube.com/@tuespac1o',
+  },
+];
