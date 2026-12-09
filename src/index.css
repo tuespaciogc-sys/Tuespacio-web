@@ -386,6 +386,269 @@
   transform: scaleX(1);
 }
 
+/* =========================================================
+   CES Premium Landing — GPU-Composited Keyframes & Effects
+   ========================================================= */
+
+@keyframes ces-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes ces-marquee-right {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ces-marquee-track-left {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  backface-visibility: hidden;
+  animation: ces-marquee-left var(--ces-dur, 42s) linear infinite;
+}
+
+.ces-marquee-track-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  backface-visibility: hidden;
+  animation: ces-marquee-right var(--ces-dur, 46s) linear infinite;
+}
+
+.ces-offscreen .ces-marquee-track-left,
+.ces-offscreen .ces-marquee-track-right,
+.ces-offscreen .ces-chip-track-left,
+.ces-offscreen .ces-chip-track-right,
+.ces-offscreen .ces-eq-bar,
+.ces-offscreen .ces-conic-spin,
+.ces-offscreen .ces-progress-sheen,
+.ces-offscreen .ces-cta-glow {
+  animation-play-state: paused !important;
+}
+
+.ces-chip-track-left {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  backface-visibility: hidden;
+  animation: ces-marquee-left 34s linear infinite;
+}
+
+.ces-chip-track-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  backface-visibility: hidden;
+  animation: ces-marquee-right 38s linear infinite;
+}
+
+.ces-chip-row:hover .ces-chip-track-left,
+.ces-chip-row:hover .ces-chip-track-right {
+  animation-play-state: paused;
+}
+
+/* Slowly Rotating Crimson Conic Border */
+@keyframes ces-conic-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.ces-conic-spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(225, 29, 46, 0.12) 65deg,
+    #E11D2E 115deg,
+    #FF2438 145deg,
+    rgba(255, 255, 255, 0.35) 158deg,
+    rgba(225, 29, 46, 0.12) 195deg,
+    transparent 260deg,
+    transparent 360deg
+  );
+  animation: ces-conic-rotate 11s linear infinite;
+  pointer-events: none;
+}
+
+/* Live Radar Pulse Waves */
+@keyframes ces-radar-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(3.1);
+    opacity: 0;
+  }
+}
+
+.ces-radar-ring-1 {
+  animation: ces-radar-wave 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ces-radar-ring-2 {
+  animation: ces-radar-wave 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1.1s infinite;
+}
+
+/* Progress Bar Continuous Loop Sheen */
+@keyframes ces-bar-sheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.ces-progress-sheen {
+  animation: ces-bar-sheen 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+
+/* Diagonal Shine Sweep on Primary CTA Buttons */
+@keyframes ces-cta-shine {
+  0%,
+  58% {
+    transform: translate3d(-160%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.65;
+  }
+  84% {
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.ces-cta-shine-layer {
+  animation: ces-cta-shine 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Remaining 7 Open Seats Subtle Heartbeat */
+@keyframes ces-seat-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.92;
+  }
+}
+
+.ces-seat-open {
+  animation: ces-seat-breathe 2.9s ease-in-out infinite;
+}
+
+/* Podcast Audio Equalizer Bars */
+@keyframes ces-eq-dance {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  30% {
+    transform: scaleY(0.95);
+  }
+  58% {
+    transform: scaleY(0.42);
+  }
+  80% {
+    transform: scaleY(0.78);
+  }
+}
+
+.ces-eq-bar {
+  transform-origin: bottom center;
+  animation: ces-eq-dance var(--eq-dur, 1.3s) cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--eq-delay, 0s) infinite;
+}
+
+/* Metallic Sheen Sweep for COFEPRIS / CFDI Trust Badges */
+@keyframes ces-metallic-sweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.ces-metal-sweep-run {
+  animation: ces-metallic-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ces-trust-badge:hover .ces-metal-sheen-hover {
+  animation: ces-metallic-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Slow Breathing Dark Crimson Ambient Glow for Final CTA */
+@keyframes ces-cta-ambient {
+  0%,
+  100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(-50%, -18px, 0) scale(1.14);
+    opacity: 0.42;
+  }
+}
+
+.ces-cta-glow {
+  animation: ces-cta-ambient 9s ease-in-out infinite;
+}
+
+/* Blinking Typewriter Caret */
+@keyframes ces-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ces-caret {
+  animation: ces-caret-blink 0.85s step-end infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -403,7 +666,22 @@
   .te-scroll-drop::after,
   .t3-ray-anim,
   .t3-logo-float,
-  .t3-twinkle-anim {
+  .t3-twinkle-anim,
+  .ces-marquee-track-left,
+  .ces-marquee-track-right,
+  .ces-chip-track-left,
+  .ces-chip-track-right,
+  .ces-conic-spin,
+  .ces-radar-ring-1,
+  .ces-radar-ring-2,
+  .ces-progress-sheen,
+  .ces-cta-shine-layer,
+  .ces-seat-open,
+  .ces-eq-bar,
+  .ces-metal-sweep-run,
+  .ces-metal-sheen-hover,
+  .ces-cta-glow,
+  .ces-caret {
     animation: none !important;
   }
   *,
