@@ -387,7 +387,7 @@
 }
 
 /* =========================================================
-   CES Minimal Hero Specialty Background (Desktop-only, 60–90s)
+   CES Hero Specialty Wall & Lightweight GPU Keyframes
    ========================================================= */
 
 @keyframes ces-hero-left {
@@ -417,19 +417,116 @@
   backface-visibility: hidden;
 }
 
+.ces-hero-track-left {
+  animation: ces-hero-left var(--ces-hero-dur-mobile, 108s) linear infinite;
+}
+
+.ces-hero-track-right {
+  animation: ces-hero-right var(--ces-hero-dur-mobile, 114s) linear infinite;
+}
+
 @media (min-width: 768px) {
   .ces-hero-track-left {
-    animation: ces-hero-left var(--ces-hero-dur, 76s) linear infinite;
+    animation-duration: var(--ces-hero-dur, 72s);
   }
 
   .ces-hero-track-right {
-    animation: ces-hero-right var(--ces-hero-dur, 84s) linear infinite;
+    animation-duration: var(--ces-hero-dur, 78s);
   }
 }
 
-.ces-hero-paused .ces-hero-track-left,
-.ces-hero-paused .ces-hero-track-right {
-  animation-play-state: paused;
+.ces-hero-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #111111;
+}
+
+.ces-pod-card-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.55);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ces-pod-card-wave,
+.group:focus-visible .ces-pod-card-wave {
+  animation: ces-wave-bar var(--ces-wave-dur, 1.1s) ease-in-out var(--ces-wave-delay, 0s) infinite;
+}
+
+@keyframes ces-slot-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+.ces-slot-open-pulse {
+  animation: ces-slot-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes ces-radar-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+.ces-radar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ces-radar-ping 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes ces-rec-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.ces-rec-blink {
+  animation: ces-rec-blink 1.1s ease-in-out infinite;
+}
+
+@keyframes ces-wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(0.5);
+  }
+}
+
+.ces-wave-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ces-wave-bar var(--ces-wave-dur, 1.4s) ease-in-out var(--ces-wave-delay, 0s) infinite;
+}
+
+.ces-paused .ces-hero-track-left,
+.ces-paused .ces-hero-track-right,
+.ces-paused .ces-slot-open-pulse,
+.ces-paused .ces-radar-ping,
+.ces-paused .ces-rec-blink,
+.ces-paused .ces-wave-bar,
+.ces-paused .ces-pod-card-wave {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -451,7 +548,12 @@
   .t3-logo-float,
   .t3-twinkle-anim,
   .ces-hero-track-left,
-  .ces-hero-track-right {
+  .ces-hero-track-right,
+  .ces-slot-open-pulse,
+  .ces-radar-ping,
+  .ces-rec-blink,
+  .ces-wave-bar,
+  .ces-pod-card-wave {
     animation: none !important;
   }
   *,

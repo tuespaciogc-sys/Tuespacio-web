@@ -1,191 +1,89 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
+  CES_OCCUPIED,
+  CES_TOTAL,
   CES_WHATSAPP_URL,
   HERO_SPECIALTY_ROWS,
-  HOW_WE_WORK_STEPS,
   INCLUDED_ITEMS,
-  INCLUDED_NO_COST_ITEMS,
-  OCCUPIED_SLOTS,
-  PROGRESS_PERCENT,
-  SEASON_MILESTONES,
-  TOTAL_SLOTS,
+  IncludedSceneId,
+  MOTION_EASE,
+  PODCAST_EPISODES,
+  PodcastEpisodeExample,
   getCesUpdatedDate,
   useCesUpdatedDate,
+  useInViewport,
 } from './ces/cesData';
+import {
+  SceneAudiovisual,
+  SceneMonthlyPieces,
+  SceneMonthlyReport,
+  SceneSocialManagement,
+  SceneTabascoTargeting,
+} from './ces/CesAccordionScenes';
+import {
+  FacebookVideoModal,
+  HeroSlotsCard,
+  PodcastStudioIllustration,
+  ReelsDistributionScene,
+  SeasonTimeline,
+} from './ces/CesFeatureScenes';
 import { CesProposalModal } from './ces/CesProposalModal';
 
 // Re-export para HeroSection.tsx y consumidores externos
-export { getCesUpdatedDate, useCesUpdatedDate };
+export { CES_OCCUPIED, CES_TOTAL, getCesUpdatedDate, useCesUpdatedDate };
 
 interface CESPageProps {
   onBackHome?: () => void;
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const HERO_H1_WORDS = [
+  'Más',
+  'pacientes',
+  'que',
+  'te',
+  'conocen,',
+  'confían',
+  'y',
+  'eligen',
+  'tu',
+  'consulta.',
+];
 
-/**
- * Animación (a): aparición sutil de cada sección una sola vez
- * opacity 0 -> 1 y translateY 16px -> 0 en 0.5 s.
- */
-function RevealSection({
-  children,
-  className = '',
-  id,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  id?: string;
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
-
-  useEffect(() => {
-    if (visible) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [visible]);
-
+/* Flecha fina de 1.5px para micro-interacción en botones */
+function ButtonArrow() {
   return (
-    <section
-      id={id}
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 16px, 0)',
-        transition:
-          'opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
+    <svg
+      viewBox="0 0 16 16"
+      className="w-4 h-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1"
+      fill="none"
+      aria-hidden="true"
     >
-      {children}
-    </section>
+      <path
+        d="M3 8 H13 M9 4 L13 8 L9 12"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
-/**
- * Animación (b): bloque de cupos compacto — barra 0% -> 42% y contador 0 -> 5 al entrar.
- */
-function SlotsProgressBlock({ updatedDate }: { updatedDate: string }) {
-  const blockRef = useRef<HTMLDivElement | null>(null);
-  const reduced = prefersReducedMotion();
-  const [entered, setEntered] = useState<boolean>(reduced);
-  const [count, setCount] = useState<number>(reduced ? OCCUPIED_SLOTS : 0);
-
-  useEffect(() => {
-    if (entered) return;
-    const el = blockRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setEntered(true);
-      setCount(OCCUPIED_SLOTS);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setEntered(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [entered]);
-
-  useEffect(() => {
-    if (!entered) return;
-    if (prefersReducedMotion()) {
-      setCount(OCCUPIED_SLOTS);
-      return;
-    }
-
-    const duration = 700;
-    const start = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(OCCUPIED_SLOTS * eased));
-      if (progress < 1) {
-        frameId = window.requestAnimationFrame(tick);
-      }
-    };
-
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
-  }, [entered]);
-
-  return (
-    <div ref={blockRef} className="mt-12 sm:mt-14 max-w-[440px]">
-      <p className="text-sm font-medium text-[#111111] tabular-nums">
-        {count} de {TOTAL_SLOTS} lugares ocupados
-      </p>
-
-      <div
-        className="mt-2.5 h-1 w-full bg-[#EAEAEA] overflow-hidden rounded-full"
-        role="progressbar"
-        aria-valuenow={OCCUPIED_SLOTS}
-        aria-valuemin={0}
-        aria-valuemax={TOTAL_SLOTS}
-        aria-label={`${OCCUPIED_SLOTS} de ${TOTAL_SLOTS} lugares ocupados`}
-      >
-        <div
-          className="h-full w-full bg-[#E11D2E] origin-left rounded-full"
-          style={{
-            transform: `scaleX(${entered ? PROGRESS_PERCENT / 100 : 0})`,
-            transition: reduced
-              ? 'none'
-              : 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        />
-      </div>
-
-      <p className="mt-2.5 text-[13px] text-[#6B6B6B]">
-        Actualizado al {updatedDate} · Cierre: 21 de diciembre de 2026
-      </p>
-    </div>
-  );
-}
-
-/**
- * Animación (c): fondo sutil de especialidades en 4 filas, gris #111 a opacidad 0.05–0.08,
- * blur(3px), CSS transform lineal 60–90 s, pausado fuera de pantalla y estático en celular.
- */
-function HeroSpecialtyBackdrop({ paused }: { paused: boolean }) {
+/* Muro de especialidades de fondo: 6 filas densas de borde a borde, opacidad 0.14-0.22, blur(3px) */
+function HeroSpecialtyWall({ paused }: { paused: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none absolute inset-0 overflow-hidden flex flex-col justify-between py-6 sm:py-10 ${
-        paused ? 'ces-hero-paused' : ''
+      className={`pointer-events-none select-none absolute inset-0 overflow-hidden flex flex-col justify-between py-0 ${
+        paused ? 'ces-paused' : ''
       }`}
       style={{ filter: 'blur(3px)' }}
     >
       {HERO_SPECIALTY_ROWS.map((row) => (
         <div
           key={row.id}
-          className="flex w-full overflow-hidden whitespace-nowrap"
+          className="flex w-full overflow-hidden whitespace-nowrap items-center"
           style={{ opacity: row.opacity }}
         >
           {[0, 1].map((dupIdx) => (
@@ -198,27 +96,56 @@ function HeroSpecialtyBackdrop({ paused }: { paused: boolean }) {
               }
               style={
                 {
-                  '--ces-hero-dur': `${row.durationSec}s`,
+                  '--ces-hero-dur': `${row.durationDesktopSec}s`,
+                  '--ces-hero-dur-mobile': `${row.durationMobileSec}s`,
                 } as React.CSSProperties
               }
             >
-              {row.tokens.map((token, idx) => (
-                <span
-                  key={`${row.id}-${dupIdx}-${idx}`}
-                  className={`mx-6 sm:mx-10 text-[#111111] leading-none tracking-[-0.02em] ${
-                    token.style === 'serif'
-                      ? 'font-editorial italic font-normal text-[2.4rem] sm:text-[3.75rem]'
-                      : 'font-sans font-medium text-[2rem] sm:text-[3.1rem]'
-                  }`}
-                >
-                  {token.label}
-                </span>
-              ))}
+              {row.tokens.map((token, idx) => {
+                const isSerif = token.variant === 'serif-italic';
+                const variantClass = isSerif
+                  ? 'font-editorial italic font-normal text-[#111111]'
+                  : token.variant === 'outline'
+                    ? 'font-sans font-bold ces-hero-outline'
+                    : 'font-sans font-bold text-[#111111]';
+
+                return (
+                  <span
+                    key={`${row.id}-${dupIdx}-${idx}`}
+                    className={`mx-2 sm:mx-3.5 leading-[0.94] tracking-[-0.025em] ${variantClass}`}
+                    style={{
+                      fontSize: isSerif
+                        ? 'clamp(2.7rem, 6.2vw, 5.15rem)'
+                        : 'clamp(2.5rem, 5.8vw, 4.85rem)',
+                    }}
+                  >
+                    {token.label}
+                  </span>
+                );
+              })}
             </div>
           ))}
         </div>
       ))}
     </div>
+  );
+}
+
+/* Frase de la fila 01 con resaltado sincronizado: Planeación, producción y publicación */
+function SocialSyncSentence({ phase }: { phase: 0 | 1 | 2 }) {
+  const getWordClass = (target: 0 | 1 | 2) =>
+    `transition-colors duration-300 ${
+      phase === target
+        ? 'text-[#111111] font-medium underline decoration-[#E11D2E] decoration-[1.5px] underline-offset-4'
+        : 'text-[#6B6B6B]'
+    }`;
+
+  return (
+    <p className="text-[17px] leading-[1.65] text-[#6B6B6B]">
+      <span className={getWordClass(0)}>Planeación</span>,{' '}
+      <span className={getWordClass(1)}>producción</span> y{' '}
+      <span className={getWordClass(2)}>publicación</span> según tu especialidad.
+    </p>
   );
 }
 
@@ -229,10 +156,26 @@ function resolveModalOpenFromHash(): boolean {
 }
 
 export function CESPage(_props: CESPageProps) {
+  const reduced = useReducedMotion();
   const updatedDate = useCesUpdatedDate();
+
   const heroRef = useRef<HTMLElement | null>(null);
-  const [heroOnScreen, setHeroOnScreen] = useState(true);
+  const accordionRef = useRef<HTMLElement | null>(null);
+  const bonusRef = useRef<HTMLElement | null>(null);
+
+  const heroOnScreen = useInViewport(heroRef, '120px');
+  const accordionOnScreen = useInViewport(accordionRef, '120px');
+  const bonusOnScreen = useInViewport(bonusRef, '120px');
+
+  // Acordeón: primera abierta por defecto, solo una abierta a la vez
+  const [openAccordionId, setOpenAccordionId] = useState<IncludedSceneId | null>('social');
+  const [socialPhase, setSocialPhase] = useState<0 | 1 | 2>(0);
+
+  // Modales: formulario de propuesta y reproductor de episodios
   const [modalOpen, setModalOpen] = useState<boolean>(resolveModalOpenFromHash);
+  const [activeEpisode, setActiveEpisode] = useState<PodcastEpisodeExample | null>(null);
+
+  const anyModalOpen = modalOpen || Boolean(activeEpisode);
 
   // Redirige /ces#diagnostico -> /ces#propuesta y sincroniza cambios de hash
   useEffect(() => {
@@ -253,26 +196,14 @@ export function CESPage(_props: CESPageProps) {
     return () => window.removeEventListener('hashchange', syncHash);
   }, []);
 
-  // Pausa el fondo de especialidades cuando el hero sale de pantalla
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => setHeroOnScreen(Boolean(entries[0]?.isIntersecting)),
-      { threshold: 0.01 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const openModal = () => {
+  const openProposalModal = useCallback(() => {
     setModalOpen(true);
     if (typeof window !== 'undefined' && window.location.hash.toLowerCase() !== '#propuesta') {
       window.history.replaceState(null, '', '/ces#propuesta');
     }
-  };
+  }, []);
 
-  const closeModal = () => {
+  const closeProposalModal = useCallback(() => {
     setModalOpen(false);
     if (
       typeof window !== 'undefined' &&
@@ -281,27 +212,70 @@ export function CESPage(_props: CESPageProps) {
     ) {
       window.history.replaceState(null, '', '/ces');
     }
-  };
+  }, []);
+
+  const toggleAccordion = useCallback((id: IncludedSceneId) => {
+    setOpenAccordionId((prev) => (prev === id ? null : id));
+  }, []);
 
   return (
     <div className="bg-[#FFFFFF] text-[#111111] font-sans">
-      {/* 1) HERO */}
+      {/* =====================================================================
+          1) HERO + 2) BLOQUE DE CUPOS PROTAGONISTA
+         ===================================================================== */}
       <section
         ref={heroRef}
         className="relative overflow-hidden bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
       >
-        <HeroSpecialtyBackdrop paused={!heroOnScreen || modalOpen} />
+        <HeroSpecialtyWall paused={!heroOnScreen || anyModalOpen} />
+
+        {/* Degradado blanco suave (85% a transparente) para mantener el muro visible y el texto legible */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.68) 42%, rgba(255,255,255,0.2) 72%, rgba(255,255,255,0) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] md:hidden"
+          style={{
+            background:
+              'radial-gradient(ellipse at 25% 32%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.52) 56%, rgba(255,255,255,0) 92%)',
+          }}
+        />
 
         <div className="relative z-10 max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
           <p className="text-sm text-[#6B6B6B]">
             Campaña CES · Especialistas de la salud
           </p>
 
+          {/* H1: entra una vez palabra por palabra con máscara */}
           <h1
             className="mt-5 font-sans font-semibold text-[#111111] tracking-[-0.02em] leading-[1.08] max-w-[18ch]"
             style={{ fontSize: 'clamp(2.25rem, 5vw, 4rem)' }}
           >
-            Más pacientes que te conocen, confían y eligen tu consulta.
+            {HERO_H1_WORDS.map((word, idx) => (
+              <span
+                key={`${word}-${idx}`}
+                className="inline-block overflow-hidden align-bottom mr-[0.24em] last:mr-0 pb-[0.06em]"
+              >
+                <motion.span
+                  className="inline-block"
+                  initial={reduced ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{
+                    duration: 0.56,
+                    delay: reduced ? 0 : idx * 0.055,
+                    ease: MOTION_EASE,
+                  }}
+                >
+                  {word}
+                </motion.span>
+              </span>
+            ))}
           </h1>
 
           <p className="mt-6 text-[17px] leading-[1.6] text-[#6B6B6B] max-w-[54ch]">
@@ -311,122 +285,308 @@ export function CESPage(_props: CESPageProps) {
           <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-3.5">
             <button
               type="button"
-              onClick={openModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] bg-[#E11D2E] hover:bg-[#C81424] text-white text-[15px] font-medium rounded-md transition-colors whitespace-nowrap"
+              onClick={openProposalModal}
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] bg-[#E11D2E] hover:bg-[#C81424] active:scale-[0.98] text-white text-[15px] font-medium rounded-md transition-all duration-150 whitespace-nowrap"
             >
-              Solicitar propuesta
+              <span>Solicitar propuesta</span>
+              <ButtonArrow />
             </button>
 
             <a
               href={CES_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] bg-white border border-[#EAEAEA] hover:border-[#111111] text-[#111111] text-[15px] font-medium rounded-md transition-colors whitespace-nowrap"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] bg-white hover:bg-[#FAFAFA] active:scale-[0.98] border border-[#EAEAEA] hover:border-[#111111] text-[#111111] text-[15px] font-medium rounded-md transition-all duration-150 whitespace-nowrap"
             >
-              Escribir por WhatsApp
+              <span>Escribir por WhatsApp</span>
+              <ButtonArrow />
             </a>
           </div>
 
-          <SlotsProgressBlock updatedDate={updatedDate} />
+          {/* Bloque de cupos protagonista con 12 marcadores circulares 01-12 */}
+          <HeroSlotsCard updatedDate={updatedDate} />
         </div>
       </section>
 
-      {/* 2) QUÉ INCLUYE */}
-      <RevealSection className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
+      {/* =====================================================================
+          3) QUÉ INCLUYE — ACORDEÓN INTERACTIVO CON 5 ESCENAS SVG A LA MEDIDA
+         ===================================================================== */}
+      <section
+        ref={accordionRef}
+        className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
+      >
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
           <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
             Qué incluye
           </h2>
 
-          <ol className="mt-10 sm:mt-12 border-t border-[#EAEAEA] divide-y divide-[#EAEAEA]">
-            {INCLUDED_ITEMS.map((item) => (
-              <li
-                key={item.num}
-                className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-baseline"
-              >
-                <span className="text-sm text-[#6B6B6B] tabular-nums md:col-span-1">
-                  {item.num}
-                </span>
-                <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#111111] md:col-span-4">
-                  {item.title}
-                </h3>
-                <p className="text-[17px] leading-[1.6] text-[#6B6B6B] md:col-span-7">
-                  {item.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </RevealSection>
+          <div className="mt-10 sm:mt-12 border-t border-[#EAEAEA] divide-y divide-[#EAEAEA]">
+            {INCLUDED_ITEMS.map((item) => {
+              const isOpen = openAccordionId === item.id;
+              const panelId = `ces-accordion-panel-${item.id}`;
+              const triggerId = `ces-accordion-trigger-${item.id}`;
+              const sceneActive = accordionOnScreen && !anyModalOpen;
 
-      {/* 3) CÓMO TRABAJAMOS */}
-      <RevealSection className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
-        <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
-          <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
-            Cómo trabajamos
-          </h2>
+              return (
+                <div key={item.id}>
+                  <h3 className="m-0">
+                    <button
+                      id={triggerId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggleAccordion(item.id)}
+                      className="w-full py-6 sm:py-7 flex items-center justify-between gap-4 text-left group focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded"
+                    >
+                      <span className="flex items-baseline gap-4 sm:gap-7 min-w-0">
+                        <span
+                          className={`text-sm tabular-nums shrink-0 transition-colors duration-200 ${
+                            isOpen ? 'text-[#E11D2E] font-semibold' : 'text-[#6B6B6B]'
+                          }`}
+                        >
+                          {item.num}
+                        </span>
+                        <span className="text-[21px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#111111] group-hover:text-[#E11D2E] transition-colors duration-200">
+                          {item.title}
+                        </span>
+                      </span>
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-            {HOW_WE_WORK_STEPS.map((stepText) => (
-              <div key={stepText} className="border-t border-[#EAEAEA] pt-5">
-                <p className="text-[19px] font-semibold tracking-[-0.015em] leading-[1.4] text-[#111111]">
-                  {stepText}
-                </p>
-              </div>
-            ))}
+                      {/* Signo + que rota suavemente a × */}
+                      <span
+                        aria-hidden="true"
+                        className={`w-9 h-9 shrink-0 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                          isOpen
+                            ? 'border-[#111111] text-[#111111]'
+                            : 'border-[#EAEAEA] text-[#6B6B6B] group-hover:border-[#111111]/40 group-hover:text-[#111111]'
+                        }`}
+                      >
+                        <svg
+                          viewBox="0 0 16 16"
+                          className={`w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isOpen ? 'rotate-45' : 'rotate-0'
+                          }`}
+                          fill="none"
+                        >
+                          <path
+                            d="M8 2.5 V13.5 M2.5 8 H13.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </span>
+                    </button>
+                  </h3>
+
+                  {/* Apertura de altura suave con grid-template-rows 0fr -> 1fr */}
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      {isOpen && (
+                        <div className="pb-8 sm:pb-10 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                          {/* Izquierda: Frase del servicio */}
+                          <div className="lg:col-span-5 lg:pl-12">
+                            {item.id === 'social' ? (
+                              <SocialSyncSentence phase={socialPhase} />
+                            ) : (
+                              <p className="text-[17px] leading-[1.65] text-[#6B6B6B]">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Derecha (abajo en celular): Escena SVG propia (~300px) */}
+                          <div className="lg:col-span-7">
+                            {item.id === 'social' && (
+                              <SceneSocialManagement
+                                active={sceneActive}
+                                onPhaseChange={setSocialPhase}
+                              />
+                            )}
+                            {item.id === 'pieces' && (
+                              <SceneMonthlyPieces active={sceneActive} />
+                            )}
+                            {item.id === 'audiovisual' && (
+                              <SceneAudiovisual active={sceneActive} />
+                            )}
+                            {item.id === 'targeting' && (
+                              <SceneTabascoTargeting active={sceneActive} />
+                            )}
+                            {item.id === 'report' && (
+                              <SceneMonthlyReport active={sceneActive} />
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </RevealSection>
+      </section>
 
-      {/* 4) INCLUIDO SIN COSTO */}
-      <RevealSection className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
+      {/* =====================================================================
+          5) INCLUIDO SIN COSTO — DOS BLOQUES GRANDES (PODCAST + REELS)
+         ===================================================================== */}
+      <section
+        ref={bonusRef}
+        className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]"
+      >
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
           <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
             Incluido sin costo
           </h2>
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12">
-            {INCLUDED_NO_COST_ITEMS.map((item) => (
-              <div key={item.title} className="border-t border-[#EAEAEA] pt-6 space-y-2.5">
-                <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111]">
-                  {item.title}
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* (a) BLOQUE PODCAST */}
+            <div className="border border-[#EAEAEA] rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-7 bg-white">
+              <div className="space-y-3">
+                <h3 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#111111]">
+                  Dos entrevistas en el podcast de Tuespacio
                 </h3>
                 <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                  {item.description}
+                  Enero y febrero–marzo, difundidas en Facebook y TikTok.
                 </p>
               </div>
-            ))}
+
+              <PodcastStudioIllustration active={bonusOnScreen && !anyModalOpen} />
+
+              <div className="space-y-3.5 pt-3 border-t border-[#EAEAEA]">
+                <p className="text-sm font-semibold text-[#111111]">
+                  Ejemplos de episodios con especialistas
+                </p>
+
+                <div
+                  className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
+                    !bonusOnScreen || anyModalOpen ? 'ces-paused' : ''
+                  }`}
+                >
+                  {PODCAST_EPISODES.map((ep, epIdx) => {
+                    const waveHeights =
+                      epIdx === 0
+                        ? [16, 28, 44, 24, 56, 38, 66, 48, 32, 62, 72, 46, 58, 34, 64, 42, 26, 48, 30, 18]
+                        : [20, 36, 26, 52, 40, 68, 44, 30, 60, 74, 50, 36, 62, 46, 54, 28, 42, 34, 22, 16];
+
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        onClick={() => setActiveEpisode(ep)}
+                        className="group w-full text-left border border-[#EAEAEA] hover:border-[#111111] active:scale-[0.985] rounded-lg overflow-hidden bg-white transition-all duration-200 flex flex-col focus-visible:outline-2 focus-visible:outline-[#E11D2E]"
+                      >
+                        {/* Miniatura oscura tipo reproductor con onda blanca animada al hover y botón rojo grande */}
+                        <div className="relative w-full h-[156px] sm:h-[168px] bg-[#111111] flex items-center justify-center overflow-hidden">
+                          <svg
+                            viewBox="0 0 240 96"
+                            className="absolute inset-0 w-full h-full px-3 opacity-80 group-hover:opacity-100 transition-opacity duration-200"
+                            preserveAspectRatio="xMidYMid meet"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            {waveHeights.map((h, i) => {
+                              const x = 10 + i * 11.4;
+                              const y = 48 - h / 2;
+                              return (
+                                <rect
+                                  key={`${ep.id}-wave-${i}`}
+                                  x={x}
+                                  y={y}
+                                  width="3.2"
+                                  height={h}
+                                  rx="1.6"
+                                  fill="#FFFFFF"
+                                  fillOpacity={i % 3 === 0 ? 0.55 : 0.38}
+                                  className="ces-pod-card-wave"
+                                  style={
+                                    {
+                                      '--ces-wave-dur': `${0.85 + (i % 5) * 0.16}s`,
+                                      '--ces-wave-delay': `${(i % 7) * 0.08}s`,
+                                    } as React.CSSProperties
+                                  }
+                                />
+                              );
+                            })}
+                          </svg>
+
+                          {/* Sutil línea inferior de reproductor */}
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-x-4 bottom-3.5 h-[2px] rounded-full bg-white/15 overflow-hidden"
+                          >
+                            <div className="h-full w-1/3 group-hover:w-2/3 bg-[#E11D2E] transition-all duration-500 ease-out" />
+                          </div>
+
+                          {/* Botón de play rojo grande */}
+                          <span className="relative z-10 w-14 h-14 rounded-full bg-[#E11D2E] group-hover:bg-[#FF2438] group-hover:scale-105 text-white flex items-center justify-center transition-all duration-200">
+                            <svg
+                              viewBox="0 0 20 20"
+                              className="w-6 h-6 translate-x-[1.5px]"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M6.2 4.3 C5.7 4 5 4.35 5 4.95 V15.05 C5 15.65 5.7 16 6.2 15.7 L15.1 10.65 C15.6 10.35 15.6 9.65 15.1 9.35 L6.2 4.3 Z" />
+                            </svg>
+                          </span>
+                        </div>
+
+                        {/* Etiqueta debajo */}
+                        <div className="px-4 py-3.5 bg-white border-t border-[#EAEAEA]">
+                          <span className="block text-sm font-semibold text-[#111111] leading-snug">
+                            {ep.label}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* (b) BLOQUE REELS */}
+            <div className="border border-[#EAEAEA] rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-7 bg-white">
+              <div className="space-y-3">
+                <h3 className="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] leading-[1.2] text-[#111111]">
+                  Tus reels también en nuestras redes
+                </h3>
+                <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
+                  148 mil seguidores en TikTok y 132 mil en Facebook.
+                </p>
+              </div>
+
+              <ReelsDistributionScene active={bonusOnScreen && !anyModalOpen} />
+            </div>
           </div>
         </div>
-      </RevealSection>
+      </section>
 
-      {/* 5) TEMPORADA */}
-      <RevealSection className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
+      {/* =====================================================================
+          6) TEMPORADA — LÍNEA CON 3 NODOS EN ORDEN (HORIZONTAL / VERTICAL EN MÓVIL)
+         ===================================================================== */}
+      <section className="bg-[#FFFFFF] border-b border-[#EAEAEA] py-[72px] md:py-[120px]">
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
           <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] text-[#111111]">
             Temporada
           </h2>
 
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
-            {SEASON_MILESTONES.map((item) => (
-              <div key={item.month} className="border-t border-[#EAEAEA] pt-5 space-y-2">
-                <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[#111111]">
-                  {item.month}
-                </h3>
-                <p className="text-[17px] leading-[1.6] text-[#6B6B6B]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <SeasonTimeline />
         </div>
-      </RevealSection>
+      </section>
 
-      {/* 6) CIERRE */}
-      <RevealSection className="bg-[#F6F6F6] py-[72px] md:py-[120px]">
+      {/* =====================================================================
+          7) CIERRE (mismo cierre gris #F6F6F6 con micro-interacción en el botón)
+         ===================================================================== */}
+      <section className="bg-[#F6F6F6] py-[72px] md:py-[120px]">
         <div className="max-w-[1080px] mx-auto px-6 sm:px-8 text-left">
           <h2 className="text-[28px] sm:text-[38px] font-semibold tracking-[-0.02em] leading-[1.15] text-[#111111] max-w-[24ch]">
-            Quedan 7 lugares para la temporada enero–marzo 2027.
+            Quedan {CES_TOTAL - CES_OCCUPIED} lugares para la temporada enero–marzo 2027.
           </h2>
 
           <p className="mt-5 text-[17px] leading-[1.6] text-[#6B6B6B]">
@@ -436,10 +596,11 @@ export function CESPage(_props: CESPageProps) {
           <div className="mt-8">
             <button
               type="button"
-              onClick={openModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 min-h-[48px] bg-[#E11D2E] hover:bg-[#C81424] text-white text-[15px] font-medium rounded-md transition-colors whitespace-nowrap"
+              onClick={openProposalModal}
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[48px] bg-[#E11D2E] hover:bg-[#C81424] active:scale-[0.98] text-white text-[15px] font-medium rounded-md transition-all duration-150 whitespace-nowrap"
             >
-              Solicitar propuesta
+              <span>Solicitar propuesta</span>
+              <ButtonArrow />
             </button>
           </div>
 
@@ -447,9 +608,16 @@ export function CESPage(_props: CESPageProps) {
             Contenido apegado a COFEPRIS · Facturamos como agencia de publicidad (CFDI).
           </p>
         </div>
-      </RevealSection>
+      </section>
 
-      <CesProposalModal open={modalOpen} onClose={closeModal} />
+      {/* Formulario de propuesta intacto */}
+      <CesProposalModal open={modalOpen} onClose={closeProposalModal} />
+
+      {/* Ventana de video de Facebook (iframe cargado solo al abrir) */}
+      <FacebookVideoModal
+        episode={activeEpisode}
+        onClose={() => setActiveEpisode(null)}
+      />
     </div>
   );
 }
