@@ -334,8 +334,8 @@ export const CES_PODCAST_EXAMPLES: CesPodcastExample[] = [
     cover: '/assets/aistudio/image_2dc359ab.png',
   },
   {
-    label: 'Entrevista en el podcast',
-    url: 'https://www.facebook.com/watch/?v=910073953921170',
+    label: 'Entrevista con especialista · Salud sexual',
+    url: 'https://www.facebook.com/watch/?v=1152131812806988',
     cover: '/assets/aistudio/image_fe930a42.png',
   },
 ];
