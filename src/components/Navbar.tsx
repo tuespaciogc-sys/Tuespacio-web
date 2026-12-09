@@ -35,9 +35,14 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
   const [glintKey, setGlintKey] = useState(0);
   const logoControls = useAnimationControls();
 
-  // Smooth silk-bandana knot entrance + continuous gentle breeze sway
+  const isLight = activeRoute === '/ces';
+
+  // Smooth silk-bandana knot entrance + continuous gentle breeze sway (only on dark routes)
   useEffect(() => {
-    if (prefersReduced) return;
+    if (prefersReduced || isLight) {
+      logoControls.set({ rotate: 0, scale: 1, opacity: 1, y: 0, skewX: 0 });
+      return;
+    }
     let cancelled = false;
 
     const runSequence = async () => {
@@ -67,10 +72,10 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
       cancelled = true;
       logoControls.stop();
     };
-  }, [logoControls, prefersReduced]);
+  }, [isLight, logoControls, prefersReduced]);
 
   const triggerBandanaFlick = () => {
-    if (prefersReduced) return;
+    if (prefersReduced || isLight) return;
     setGlintKey((k) => k + 1);
     void logoControls
       .start({
@@ -99,9 +104,15 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0B0B0D]/95 border-b border-white/10">
+    <header
+      className={`sticky top-0 z-40 border-b ${
+        isLight
+          ? 'bg-[#FFFFFF] border-[#EAEAEA] text-[#111111]'
+          : 'bg-[#0B0B0D]/95 border-white/10 text-white'
+      }`}
+    >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Silky Paliacate Knot-Flutter Brand Lockup */}
+        {/* Zone 1: Brand Lockup */}
         <a
           href="/"
           onMouseEnter={triggerBandanaFlick}
@@ -110,7 +121,9 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
             triggerBandanaFlick();
             handleNav('/');
           }}
-          className="inline-flex items-center gap-2.5 text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded"
+          className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#E11D2E] rounded ${
+            isLight ? 'text-[#111111]' : 'text-white'
+          }`}
           aria-label="Tuespacio — Inicio"
         >
           <span className="relative inline-flex items-center justify-center w-8 h-8 shrink-0">
@@ -124,13 +137,13 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
                 alt="Logo Tuespacio"
                 width={28}
                 height={28}
-                className="h-7 w-7 object-contain"
+                className={`h-7 w-7 object-contain ${isLight ? 'brightness-0' : ''}`}
               />
             </motion.span>
 
-            {/* Separate Knot-Glint Layer in Matte Red & White */}
+            {/* Separate Knot-Glint Layer in Matte Red & White (dark navbar only) */}
             <AnimatePresence>
-              {glintKey > 0 && !prefersReduced && (
+              {glintKey > 0 && !prefersReduced && !isLight && (
                 <motion.span
                   key={`glint-${glintKey}`}
                   aria-hidden="true"
@@ -165,7 +178,7 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
         {/* Zone 2: Dedicated Slash-Route Navigation Links */}
         <nav
           aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-6 lg:gap-8 text-[13px] font-medium tracking-[0.01em] text-neutral-300"
+          className="hidden md:flex items-center gap-6 lg:gap-8 text-[13px] font-medium tracking-[0.01em]"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeRoute === item.route;
@@ -179,9 +192,13 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
                 }}
                 aria-current={isActive ? 'page' : undefined}
                 className={`whitespace-nowrap shrink-0 py-1 transition-colors duration-150 relative after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[1.5px] after:bg-[#E11D2E] after:origin-left after:transition-transform after:duration-200 ${
-                  isActive
-                    ? 'text-white after:scale-x-100'
-                    : 'text-neutral-400 hover:text-white after:scale-x-0 hover:after:scale-x-100'
+                  isLight
+                    ? isActive
+                      ? 'text-[#111111] after:scale-x-100'
+                      : 'text-[#6B6B6B] hover:text-[#111111] after:scale-x-0 hover:after:scale-x-100'
+                    : isActive
+                      ? 'text-white after:scale-x-100'
+                      : 'text-neutral-400 hover:text-white after:scale-x-0 hover:after:scale-x-100'
                 }`}
               >
                 {item.label}
@@ -190,25 +207,39 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        {/* Zone 3: Crisp Monochrome Primary CTA + Mobile Trigger */}
+        {/* Zone 3: Primary CTA + Mobile Trigger */}
         <div className="flex items-center gap-3 shrink-0">
-          <motion.button
-            type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.14 }}
-            onClick={() => handleNav('/contacto')}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-sm font-semibold text-[#0B0B0D] bg-white hover:bg-[#E11D2E] hover:text-white rounded-full transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            {ctaLabel}
-          </motion.button>
+          {isLight ? (
+            <button
+              type="button"
+              onClick={() => handleNav('/contacto')}
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-[#111111] bg-white border border-[#EAEAEA] hover:border-[#111111] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0"
+            >
+              {ctaLabel}
+            </button>
+          ) : (
+            <motion.button
+              type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.14 }}
+              onClick={() => handleNav('/contacto')}
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-sm font-semibold text-[#0B0B0D] bg-white hover:bg-[#E11D2E] hover:text-white rounded-full transition-colors duration-200 whitespace-nowrap shrink-0"
+            >
+              {ctaLabel}
+            </motion.button>
+          )}
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 text-neutral-200 hover:text-white rounded-full border border-white/15 transition-colors duration-150"
+            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors duration-150 ${
+              isLight
+                ? 'text-[#111111] border-[#EAEAEA] hover:border-[#111111]'
+                : 'text-neutral-200 hover:text-white border-white/15'
+            }`}
           >
             {mobileOpen ? (
               <X className="w-5 h-5" strokeWidth={1.6} />
@@ -227,7 +258,11 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.26, ease: EDITORIAL_EASE }}
-            className="md:hidden overflow-hidden border-t border-white/10 bg-[#0B0B0D]"
+            className={`md:hidden overflow-hidden border-t ${
+              isLight
+                ? 'border-[#EAEAEA] bg-white text-[#111111]'
+                : 'border-white/10 bg-[#0B0B0D] text-white'
+            }`}
           >
             <nav aria-label="Navegación móvil" className="px-5 py-4 flex flex-col gap-1">
               <a
@@ -237,12 +272,18 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
                   handleNav('/');
                 }}
                 aria-current={activeRoute === '/' ? 'page' : undefined}
-                className={`min-h-[44px] flex items-center justify-between text-base font-medium border-b border-white/5 ${
-                  activeRoute === '/' ? 'text-white' : 'text-neutral-300 hover:text-white'
+                className={`min-h-[44px] flex items-center justify-between text-base font-medium border-b ${
+                  isLight
+                    ? 'border-[#EAEAEA] text-[#111111]'
+                    : activeRoute === '/'
+                      ? 'border-white/5 text-white'
+                      : 'border-white/5 text-neutral-300 hover:text-white'
                 }`}
               >
                 <span>Inicio</span>
-                <span className="text-xs text-neutral-500">/</span>
+                <span className={`text-xs ${isLight ? 'text-[#6B6B6B]' : 'text-neutral-500'}`}>
+                  /
+                </span>
               </a>
 
               {NAV_ITEMS.map((item) => {
@@ -256,12 +297,20 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
                       handleNav(item.route);
                     }}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`min-h-[44px] flex items-center justify-between text-base font-medium border-b border-white/5 last:border-b-0 ${
-                      isActive ? 'text-[#E11D2E]' : 'text-neutral-200 hover:text-white'
+                    className={`min-h-[44px] flex items-center justify-between text-base font-medium border-b last:border-b-0 ${
+                      isLight
+                        ? isActive
+                          ? 'border-[#EAEAEA] text-[#E11D2E]'
+                          : 'border-[#EAEAEA] text-[#111111]'
+                        : isActive
+                          ? 'border-white/5 text-[#E11D2E]'
+                          : 'border-white/5 text-neutral-200 hover:text-white'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <span className="text-xs text-neutral-500">{item.route}</span>
+                    <span className={`text-xs ${isLight ? 'text-[#6B6B6B]' : 'text-neutral-500'}`}>
+                      {item.route}
+                    </span>
                   </a>
                 );
               })}
@@ -269,7 +318,11 @@ export function Navbar({ activeRoute, ctaLabel, onNavigate }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => handleNav('/contacto')}
-                className="mt-3 w-full min-h-[46px] px-4 py-2.5 text-sm font-semibold text-[#0B0B0D] bg-white hover:bg-[#E11D2E] hover:text-white rounded-full transition-colors"
+                className={`mt-3 w-full min-h-[46px] px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isLight
+                    ? 'text-[#111111] bg-white border border-[#EAEAEA] hover:border-[#111111] rounded-md'
+                    : 'font-semibold text-[#0B0B0D] bg-white hover:bg-[#E11D2E] hover:text-white rounded-full'
+                }`}
               >
                 {ctaLabel}
               </button>

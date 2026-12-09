@@ -188,8 +188,8 @@ function AgencyApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0B0B0D]">
-      <ScrollProgressBar />
-      <EditorialCursor />
+      {route !== '/ces' && <ScrollProgressBar />}
+      {route !== '/ces' && <EditorialCursor />}
 
       <Navbar
         activeRoute={route}
@@ -276,15 +276,9 @@ function AgencyApp() {
           )}
 
           {route === '/ces' && (
-            <motion.div
-              key="route-ces"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <div key="route-ces">
               <CESPage onBackHome={() => navigateTo('/')} />
-            </motion.div>
+            </div>
           )}
 
           {route === '/contacto' && (
